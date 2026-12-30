@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.urbangames.trail",
+      "sha256_cert_fingerprints": [
+        "CB:56:F5:89:B3:43:04:51:D7:25:9C:2C:75:C1:B3:C3:E2:A1:6B:81:08:E5:DF:E4:02:9D:23:D9:69:15:18:C3"
+      ]
+    }
+  }
+]

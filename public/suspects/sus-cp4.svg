@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <radialGradient id="g" cx="50%" cy="38%" r="65%">
+      <stop offset="0%" stop-color="#241826"/>
+      <stop offset="100%" stop-color="#0B1117"/>
+    </radialGradient>
+  </defs>
+  <rect width="200" height="200" rx="20" fill="url(#g)"/>
+  <circle cx="100" cy="100" r="82" fill="none" stroke="#FB923C" stroke-width="1.5" stroke-dasharray="6 6" opacity="0.35"/>
+  <!-- Shoulders & Coat -->
+  <path d="M32 200 C36 148, 66 136, 100 136 C134 136, 164 148, 168 200 Z" fill="#16202A" stroke="#FB923C" stroke-width="2.5"/>
+  <!-- Collar Detail -->
+  <polygon points="82,138 100,164 118,138" fill="#0F161D" stroke="#FB923C" stroke-width="2"/>
+  <!-- Head Silhouette -->
+  <ellipse cx="100" cy="92" rx="31" ry="37" fill="#1E293B" stroke="#FB923C" stroke-width="2.5"/>
+  <!-- Stylized Eyes -->
+  <circle cx="87" cy="92" r="3" fill="#F8FAFC"/>
+  <circle cx="113" cy="92" r="3" fill="#F8FAFC"/>
+  <path d="M90 112 Q100 116 110 112" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round"/>
+  <path d="M62 64 L74 34 L100 40 L126 34 L138 64 Z" fill="#0B1117" stroke="#FB923C" stroke-width="2.5"/>
+              <ellipse cx="100" cy="65" rx="54" ry="8" fill="#0F161D" stroke="#FB923C" stroke-width="2.5"/>
+  <rect x="146" y="132" width="22" height="28" rx="3" fill="#FB923C" fill-opacity="0.3" stroke="#FB923C" stroke-width="2.5"/>
+              <path d="M146 136 Q157 128 168 136" fill="#F8FAFC"/>
+  <!-- Corner Dossier Code -->
+  <rect x="12" y="12" width="38" height="20" rx="6" fill="#0F161D" stroke="#FB923C" stroke-width="1.5"/>
+  <text x="31" y="26" text-anchor="middle" fill="#FB923C" font-family="monospace" font-size="11" font-weight="800">WW</text>
+</svg>

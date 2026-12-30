@@ -1,0 +1,17 @@
+# Dependencies & build output
+node_modules/
+dist/
+dev-dist/
+
+# Environment variables & API keys (never commit secrets)
+.env
+.env.local
+.env.*.local
+
+# Editor & OS files
+.DS_Store
+Thumbs.db
+
+# Firebase cache & logs
+.firebase/
+firebase-debug.log*
