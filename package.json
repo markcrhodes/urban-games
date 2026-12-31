@@ -8,6 +8,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "deploy": "npm run build && firebase deploy --only hosting --non-interactive",
+    "watch:deploy": "node scripts/watch-deploy.mjs",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest"
