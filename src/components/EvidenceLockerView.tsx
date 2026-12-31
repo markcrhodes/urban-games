@@ -44,6 +44,7 @@ export const EvidenceLockerView: React.FC = () => {
   if (!session) return null;
 
   const trail = getTrailForMode(session.narrativeMode);
+  const activeAccent = trail.accentHex ?? '#2DD4BF';
   const waypoints = getActiveWaypoints();
   const clues = getActiveClues();
 
@@ -58,24 +59,26 @@ export const EvidenceLockerView: React.FC = () => {
   };
 
   return (
-    <div className="h-full overflow-y-auto px-3 sm:px-5 py-3 sm:py-4 pb-8 bg-[#0F161D]">
-      <div className="max-w-5xl mx-auto flex flex-col gap-3.5">
+    <div className="h-full overflow-y-auto px-3 sm:px-5 py-4 pb-8 bg-gradient-to-b from-[#182235] to-[#131C2E]">
+      <div className="max-w-5xl mx-auto flex flex-col gap-4">
         {/* Locker Header */}
-        <div className="rounded-2xl bg-[#16202A] border-2 border-[#2D4255] p-4 flex items-center justify-between gap-3">
+        <div className="ug-comic-card rounded-3xl p-4 sm:p-5 flex items-center justify-between gap-3">
           <div>
-            <div className="font-mono text-xs font-extrabold uppercase tracking-wider text-[#2DD4BF]">
-              {trail.caseCode} // EVIDENCE VAULT
+            <div className="font-mono text-xs font-extrabold uppercase tracking-wider text-[#0284C7]">
+              Clue Vault · {trail.caseCode}
             </div>
-            <h2 className="text-lg font-extrabold text-white mt-0.5">{trail.title}</h2>
-            <p className="text-xs text-slate-300 mt-0.5">
-              Decrypt all {clues.length} dead drops to isolate the single guilty suspect.
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0B1120] mt-0.5">
+              {trail.title}
+            </h2>
+            <p className="text-xs sm:text-sm font-semibold text-[#475569] mt-0.5">
+              Unlock all {clues.length} clues to unmask the culprit!
             </p>
           </div>
-          <div className="shrink-0 px-3 py-2 rounded-xl bg-[#0F161D] border-2 border-[#2DD4BF]/60 text-center">
-            <div className="font-mono text-2xl font-extrabold text-[#2DD4BF] leading-none">
+          <div className="shrink-0 px-4 py-2 rounded-2xl bg-[#FACC15] border-2 border-[#0B1120] shadow-[3px_3px_0_0_#0B1120] text-center">
+            <div className="font-mono text-2xl font-extrabold text-[#0B1120] leading-none">
               {session.unlockedClues.length}/{clues.length}
             </div>
-            <div className="font-mono text-[10px] font-bold text-slate-400 mt-1">
+            <div className="text-[10px] font-extrabold text-[#0B1120] uppercase mt-1">
               CLUES
             </div>
           </div>
@@ -114,17 +117,17 @@ export const EvidenceLockerView: React.FC = () => {
             return (
               <div
                 key={clue.id}
-                className="rounded-2xl bg-[#16202A]/60 border-2 border-dashed border-[#2D4255] p-4 flex items-center justify-between gap-3"
+                className="ug-comic-panel rounded-3xl p-4 flex items-center justify-between gap-3"
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-11 h-11 rounded-xl bg-[#0F161D] border border-[#2D4255] flex items-center justify-center text-slate-500 shrink-0">
+                  <div className="w-11 h-11 rounded-2xl bg-[#131C2E] border-2 border-[#0B1120] flex items-center justify-center text-[#22D3EE] shrink-0">
                     <Lock className="w-5 h-5" />
                   </div>
                   <div className="min-w-0">
-                    <div className="font-mono text-xs font-bold text-slate-400">
-                      STOP {String(idx + 1).padStart(2, '0')} · {clue.evidenceType.toUpperCase()} LOCKED
+                    <div className="font-mono text-[11px] font-extrabold text-[#22D3EE]">
+                      STOP {String(idx + 1).padStart(2, '0')} · LOCKED
                     </div>
-                    <div className="text-sm font-bold text-slate-300 truncate">
+                    <div className="font-display text-base font-bold text-white truncate">
                       {wp?.name ?? `Waypoint ${idx + 1}`}
                     </div>
                   </div>
@@ -135,7 +138,7 @@ export const EvidenceLockerView: React.FC = () => {
                     selectWaypointIndex(idx);
                     setActiveTab('map');
                   }}
-                  className="touch-target px-3 rounded-xl bg-[#0F161D] border-2 border-[#2D4255] hover:border-[#2DD4BF] text-[#2DD4BF] font-mono text-xs font-extrabold flex items-center gap-1.5 shrink-0"
+                  className="ug-comic-btn touch-target px-3.5 rounded-xl bg-[#FACC15] text-[#0B1120] font-display font-bold text-xs flex items-center gap-1.5 shrink-0"
                 >
                   <MapPin className="w-4 h-4" />
                   <span>Track</span>
@@ -147,12 +150,19 @@ export const EvidenceLockerView: React.FC = () => {
           return (
             <article
               key={clue.id}
-              className="rounded-2xl bg-[#16202A] border-2 border-[#2DD4BF]/70 p-4 shadow-lg flex flex-col gap-3"
+              className="rounded-3xl bg-[#121922] border p-4 sm:p-5 shadow-xl shadow-black/40 flex flex-col gap-3"
+              style={{ borderColor: `${activeAccent}66` }}
             >
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[#2DD4BF]/15 border border-[#2DD4BF]/50 font-mono text-[11px] font-extrabold text-[#2DD4BF] uppercase">
+                    <div
+                      className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#090D12] border font-mono text-[11px] font-extrabold uppercase"
+                      style={{
+                        borderColor: `${activeAccent}66`,
+                        color: activeAccent,
+                      }}
+                    >
                       {getEvidenceIcon(clue.evidenceType)}
                       <span>
                         STOP {String(idx + 1).padStart(2, '0')} · {clue.evidenceType}
@@ -163,11 +173,11 @@ export const EvidenceLockerView: React.FC = () => {
                         CIPHER {clue.cipherFragment.partNumber}/{clue.cipherFragment.totalParts} · #{clue.cipherFragment.digitValue}
                       </span>
                     )}
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#0F161D] border border-[#2D4255] font-mono text-[10px] font-extrabold text-slate-200 uppercase">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#090D12] border border-[#263547] font-mono text-[10px] font-extrabold text-slate-200 uppercase">
                       {solvedTier} · +{TIER_SCORE_POINTS[solvedTier]} pts
                     </span>
                   </div>
-                  <h3 className="mt-1.5 text-base sm:text-lg font-extrabold text-white">
+                  <h3 className="font-display mt-2 text-lg sm:text-xl font-bold text-white leading-snug">
                     {clue.title}
                   </h3>
                 </div>

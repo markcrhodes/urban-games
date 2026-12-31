@@ -227,9 +227,11 @@ export const ClueVerifierView: React.FC = () => {
     session.difficulty !== 'Master Sleuth' ||
     session.selectedRole === 'Signal Specialist';
 
+  const activeAccent = trail.accentHex ?? '#2DD4BF';
+
   return (
-    <div className="h-full overflow-y-auto px-3 py-3 pb-6 bg-[#0F161D]">
-      <div className="max-w-2xl mx-auto flex flex-col gap-3">
+    <div className="h-full overflow-y-auto px-3 sm:px-5 py-3 sm:py-4 pb-8 bg-[#090D12]">
+      <div className="max-w-3xl mx-auto flex flex-col gap-3.5">
         {/* Waypoint Selector Strip */}
         <div className="flex items-center justify-between gap-2 overflow-x-auto pb-1">
           <div className="flex items-center gap-1.5">
@@ -241,12 +243,17 @@ export const ClueVerifierView: React.FC = () => {
                   key={wp.id}
                   type="button"
                   onClick={() => selectWaypointIndex(idx)}
-                  className={`min-h-[42px] px-3 rounded-xl font-mono text-xs font-extrabold border-2 transition whitespace-nowrap ${
+                  style={
                     selected
-                      ? 'bg-[#2DD4BF] text-[#0F161D] border-[#2DD4BF]'
+                      ? { backgroundColor: activeAccent, borderColor: activeAccent }
+                      : undefined
+                  }
+                  className={`min-h-[42px] px-3 rounded-xl font-mono text-xs font-extrabold border transition whitespace-nowrap ${
+                    selected
+                      ? 'text-[#090D12] shadow-md'
                       : cleared
                       ? 'bg-emerald-950/60 text-emerald-300 border-emerald-500/60'
-                      : 'bg-[#16202A] text-slate-300 border-[#2D4255]'
+                      : 'bg-[#121922] text-slate-300 border-[#263547] hover:border-white/40'
                   }`}
                 >
                   {cleared ? `✓ 0${idx + 1}` : `0${idx + 1}`}
@@ -261,30 +268,40 @@ export const ClueVerifierView: React.FC = () => {
         </div>
 
         {/* Dual Verification Engine Switcher (Option A: AR / Option B: 2D Rotor) */}
-        <div className="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-[#16202A] border-2 border-[#2D4255]">
+        <div className="grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl bg-[#121922] border border-[#263547]">
           <button
             type="button"
             onClick={() => setVerificationMode('ar')}
+            style={
+              verificationMode === 'ar'
+                ? { backgroundColor: activeAccent }
+                : undefined
+            }
             className={`touch-target rounded-xl px-3 py-2 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition ${
               verificationMode === 'ar'
-                ? 'bg-[#2DD4BF] text-[#0F161D] shadow-md'
-                : 'text-slate-200 hover:bg-[#0F161D]/60'
+                ? 'text-[#090D12] shadow-md'
+                : 'text-slate-200 hover:bg-[#090D12]/60'
             }`}
           >
             <Camera className="w-4 h-4 shrink-0" />
-            <span>AR Reticle (WebXR)</span>
+            <span>AR Reticle</span>
           </button>
           <button
             type="button"
             onClick={() => setVerificationMode('rotor')}
+            style={
+              verificationMode === 'rotor'
+                ? { backgroundColor: activeAccent }
+                : undefined
+            }
             className={`touch-target rounded-xl px-3 py-2 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition ${
               verificationMode === 'rotor'
-                ? 'bg-[#2DD4BF] text-[#0F161D] shadow-md'
-                : 'text-slate-200 hover:bg-[#0F161D]/60'
+                ? 'text-[#090D12] shadow-md'
+                : 'text-slate-200 hover:bg-[#090D12]/60'
             }`}
           >
             <Disc className="w-4 h-4 shrink-0" />
-            <span>2D Tactile Rotor</span>
+            <span>2D Safe Dial</span>
           </button>
         </div>
 
@@ -338,13 +355,16 @@ export const ClueVerifierView: React.FC = () => {
         )}
 
         {/* Monument Observation Target & Physical Plaque Reference */}
-        <div className="rounded-2xl bg-[#16202A] border-2 border-[#2D4255] p-3.5">
+        <div className="rounded-3xl bg-[#121922] border border-[#263547] p-4 sm:p-5 shadow-xl shadow-black/40">
           <div className="flex items-start justify-between gap-2">
             <div>
-              <div className="font-mono text-[11px] font-bold text-[#2DD4BF] uppercase tracking-wider">
+              <div
+                className="font-mono text-[11px] font-bold uppercase tracking-wider"
+                style={{ color: activeAccent }}
+              >
                 {fieldIntel.sectorCode}
               </div>
-              <h2 className="text-base sm:text-lg font-extrabold text-white">
+              <h2 className="font-display text-xl sm:text-2xl font-bold text-white mt-0.5 tracking-tight">
                 {activeWaypoint.name}
               </h2>
             </div>

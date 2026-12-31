@@ -15,7 +15,6 @@ import {
   LocateFixed,
   MapPin,
   Navigation,
-  Radio,
   RotateCcw,
   Satellite,
   ShieldAlert,
@@ -31,7 +30,6 @@ import {
 } from '../utils/geo';
 import {
   buildGoogleMapsWalkingUrl,
-  getTacticalMapStyles,
   getThemeAccentHex,
   loadGoogleMapsApiWithStatus,
   markGoogleMapsAuthFailure,
@@ -77,6 +75,7 @@ function fitGoogleBoundsSafe(
 export const TacticalMapView: React.FC = () => {
   const session = useGameStore((s) => s.session);
   const appTheme = useGameStore((s) => s.appTheme);
+  const daylightBoost = useGameStore((s) => s.daylightBoost);
   const gps = useGameStore((s) => s.gps);
   const customOrigin = useGameStore((s) => s.customOrigin);
   const simulateDriftEnabled = useGameStore((s) => s.simulateDriftEnabled);
@@ -260,7 +259,7 @@ export const TacticalMapView: React.FC = () => {
           minZoom: 12,
           maxZoom: 20,
           mapTypeId: googleMapType,
-          styles: getTacticalMapStyles(appTheme),
+          styles: [],
           disableDefaultUI: true,
           gestureHandling: 'greedy',
           clickableIcons: false,
@@ -321,9 +320,9 @@ export const TacticalMapView: React.FC = () => {
     if (mapEngine !== 'google' || !gmapRef.current) return;
     gmapRef.current.setMapTypeId(googleMapType);
     gmapRef.current.setOptions({
-      styles: googleMapType === 'roadmap' ? getTacticalMapStyles(appTheme) : [],
+      styles: [],
     });
-  }, [mapEngine, googleMapType, appTheme]);
+  }, [mapEngine, googleMapType, appTheme, daylightBoost]);
 
   // Re-fit viewport automatically when trail is anchored to current location or reset
   useEffect(() => {
@@ -931,14 +930,8 @@ export const TacticalMapView: React.FC = () => {
     gps.source === 'live' ? gps.position : undefined
   );
 
-  // Signal strength heuristic for Signal Specialist role
-  const signalPercent = Math.max(
-    12,
-    Math.min(100, Math.round(100 - Math.max(0, gps.distanceToActiveWaypoint - 12) * 0.9))
-  );
-
   return (
-    <div className="relative flex flex-col h-full w-full overflow-hidden bg-[#0F161D]">
+    <div className="relative flex flex-col h-full w-full overflow-hidden bg-[#E8F0F8]">
       {/* Map Viewport */}
       <div className="relative flex-1 min-h-0">
         <div
@@ -957,15 +950,15 @@ export const TacticalMapView: React.FC = () => {
           </div>
         )}
 
-        {/* TOP-CENTER: Google Maps-Style Single Slim Floating Target Pill */}
+        {/* TOP-CENTER: Playful Bright Floating Target Pill (High-Contrast Over Daytime Map) */}
         <div className="pointer-events-none absolute top-2.5 inset-x-2.5 z-[400] flex justify-center">
           <div
-            className={`pointer-events-auto w-full max-w-md rounded-2xl shadow-xl backdrop-blur-md transition-all ${
+            className={`pointer-events-auto w-full max-w-md rounded-2xl bg-white/95 backdrop-blur-md transition-all ${
               canLaunchVerifier
-                ? 'bg-[#0F161D]/92 border-2 border-[#2DD4BF]'
+                ? 'border-2 border-[#22C55E] shadow-[0_4px_0_0_#15803D]'
                 : gps.isDriftFallbackActive
-                ? 'bg-[#0F161D]/92 border-2 border-amber-400'
-                : 'bg-[#0F161D]/88 border border-[#2D4255]/90'
+                ? 'border-2 border-[#F59E0B] shadow-[0_4px_0_0_#B45309]'
+                : 'border-2 border-[#14213D] shadow-[0_4px_0_0_#14213D]'
             }`}
           >
             <button
@@ -975,19 +968,19 @@ export const TacticalMapView: React.FC = () => {
               className="w-full min-h-[46px] px-3 py-2 flex items-center justify-between gap-2 text-left"
             >
               <div className="flex items-center gap-2 min-w-0">
-                <span className="shrink-0 font-mono text-[11px] font-extrabold px-1.5 py-0.5 rounded-md bg-[#2DD4BF]/15 text-[#2DD4BF] border border-[#2DD4BF]/40">
+                <span className="shrink-0 font-mono text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-[#0EA5E9] text-white">
                   {String(session.currentWaypointIndex + 1).padStart(2, '0')}/
                   {String(waypoints.length).padStart(2, '0')}
                 </span>
-                <span className="text-sm font-bold text-white truncate">
+                <span className="font-display text-sm sm:text-base font-bold text-[#14213D] truncate">
                   {activeWaypoint.name}
                 </span>
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
-                <div className="flex items-center gap-1 font-mono text-xs sm:text-sm font-extrabold text-[#2DD4BF]">
+                <div className="flex items-center gap-1 font-mono text-xs sm:text-sm font-extrabold text-[#15803D]">
                   <Navigation
-                    className="w-3.5 h-3.5 shrink-0 transition-transform"
+                    className="w-3.5 h-3.5 shrink-0 transition-transform text-[#0EA5E9]"
                     style={{
                       transform: `rotate(${Math.round(gps.bearingToActiveWaypoint)}deg)`,
                     }}
@@ -995,60 +988,42 @@ export const TacticalMapView: React.FC = () => {
                   <span>{formatDistance(gps.distanceToActiveWaypoint)}</span>
                 </div>
                 {targetExpanded ? (
-                  <ChevronUp className="w-4 h-4 text-slate-400 shrink-0" />
+                  <ChevronUp className="w-4 h-4 text-[#4A5D7A] shrink-0" />
                 ) : (
-                  <ChevronDown className="w-4 h-4 text-slate-400 shrink-0" />
+                  <ChevronDown className="w-4 h-4 text-[#4A5D7A] shrink-0" />
                 )}
               </div>
             </button>
 
             {targetExpanded && (
-              <div className="px-3 pb-3 pt-1.5 border-t border-[#2D4255]/80 flex flex-col gap-2">
+              <div className="px-3 pb-3 pt-2 border-t border-[#E2E8F0] flex flex-col gap-2">
                 <div className="flex items-center justify-between gap-2 font-mono text-[11px]">
                   <div className="flex items-center gap-2">
                     {isActiveClueUnlocked ? (
-                      <span className="inline-flex items-center gap-1 font-bold text-emerald-300">
+                      <span className="inline-flex items-center gap-1 font-bold text-[#15803D]">
                         <CheckCircle2 className="w-3.5 h-3.5" /> CLEARED
                       </span>
                     ) : canLaunchVerifier ? (
-                      <span className="inline-flex items-center gap-1 font-bold text-[#2DD4BF] animate-pulse">
-                        <Target className="w-3.5 h-3.5" /> BREACHED
+                      <span className="inline-flex items-center gap-1 font-bold text-[#16A34A] animate-pulse">
+                        <Target className="w-3.5 h-3.5" /> YOU’RE HERE!
                       </span>
                     ) : (
-                      <span className="font-bold text-slate-300">
-                        LOCK {gps.effectiveGeofenceRadius}m
+                      <span className="font-bold text-[#4A5D7A]">
+                        GET WITHIN {gps.effectiveGeofenceRadius}m
                       </span>
                     )}
-                    <span className="text-slate-400">
+                    <span className="text-[#64748B]">
                       · {Math.round(gps.bearingToActiveWaypoint)}°{' '}
                       {formatCompassCardinal(gps.bearingToActiveWaypoint)}
                     </span>
                   </div>
-                  {session.selectedRole === 'Archivist' && activeFieldIntel && (
-                    <span className="text-slate-400 truncate">
-                      {activeFieldIntel.sectorCode}
-                    </span>
-                  )}
                 </div>
 
                 {session.selectedRole === 'Archivist' && activeFieldIntel && (
-                  <p className="text-xs text-slate-200 leading-relaxed">
-                    <span className="text-[#2DD4BF] font-semibold">Brief: </span>
+                  <p className="text-xs font-semibold text-[#334155] leading-relaxed">
+                    <span className="text-[#0284C7] font-extrabold">Clue Note: </span>
                     {activeWaypoint.targetDescription}
                   </p>
-                )}
-
-                {session.selectedRole === 'Signal Specialist' && (
-                  <div className="flex items-center gap-2 font-mono text-[11px] text-[#2DD4BF]">
-                    <Radio className="w-3.5 h-3.5 shrink-0" />
-                    <span>SIGNAL {signalPercent}%</span>
-                    <div className="flex-1 h-1.5 rounded-full bg-slate-800 overflow-hidden">
-                      <div
-                        className="h-full bg-[#2DD4BF] transition-all"
-                        style={{ width: `${signalPercent}%` }}
-                      />
-                    </div>
-                  </div>
                 )}
 
                 <div className="flex items-center gap-2 pt-0.5">
@@ -1056,7 +1031,7 @@ export const TacticalMapView: React.FC = () => {
                     href={walkingDirectionsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex-1 min-h-[38px] px-3 rounded-xl bg-[#16202A] border border-[#2D4255] hover:border-[#2DD4BF] text-[#2DD4BF] font-mono text-xs font-extrabold uppercase flex items-center justify-center gap-1.5 transition"
+                    className="flex-1 min-h-[38px] px-3 rounded-xl bg-[#0EA5E9] hover:bg-[#0284C7] text-white font-display font-bold text-xs flex items-center justify-center gap-1.5 transition shadow-sm"
                   >
                     <span>Google Maps Walk</span>
                     <ExternalLink className="w-3.5 h-3.5" />
@@ -1067,9 +1042,9 @@ export const TacticalMapView: React.FC = () => {
                       setTargetExpanded(false);
                       handleFitTrail();
                     }}
-                    className="min-h-[38px] px-3 rounded-xl bg-[#16202A] border border-[#2D4255] hover:border-[#2DD4BF] text-slate-200 font-mono text-xs font-bold flex items-center gap-1.5 transition"
+                    className="min-h-[38px] px-3 rounded-xl bg-[#F4F7FB] border-2 border-[#DCE6F2] hover:border-[#0EA5E9] text-[#14213D] font-bold text-xs flex items-center gap-1.5 transition"
                   >
-                    <Compass className="w-3.5 h-3.5 text-[#2DD4BF]" />
+                    <Compass className="w-3.5 h-3.5 text-[#0EA5E9]" />
                     <span>Full Trail</span>
                   </button>
                 </div>
@@ -1190,14 +1165,20 @@ export const TacticalMapView: React.FC = () => {
           </div>
         )}
 
-        {/* RIGHT EDGE: Minimal Google Maps-Style Floating Action Rail (Only 2 Clean Buttons) */}
+        {/* RIGHT EDGE: Minimal Playful Floating Action Rail (Crisp White Buttons Over Daytime Map) */}
         <div className="absolute right-2.5 bottom-3 z-[400] flex flex-col gap-2">
           <button
             type="button"
             onClick={handleRecenter}
-            title="Center on Squad GPS"
-            aria-label="Center on Squad GPS"
-            className="touch-target w-11 h-11 rounded-full bg-[#0F161D]/92 backdrop-blur-md border-2 border-[#2D4255] text-[#2DD4BF] flex items-center justify-center shadow-xl hover:border-[#2DD4BF] active:scale-95 transition"
+            title="Center on My GPS"
+            aria-label="Center on My GPS"
+            style={
+              {
+                '--ug-lip': '#14213D',
+                boxShadow: '0 3px 0 0 #14213D',
+              } as React.CSSProperties
+            }
+            className="ug-btn-3d touch-target w-11 h-11 rounded-full bg-white border-2 border-[#14213D] text-[#0EA5E9] flex items-center justify-center"
           >
             <LocateFixed className="w-5 h-5" />
           </button>
@@ -1206,15 +1187,21 @@ export const TacticalMapView: React.FC = () => {
             onClick={() => setControlsExpanded((v) => !v)}
             title="Map Layers, Landmarks & GPS Tools"
             aria-label="Map Layers, Landmarks and GPS Tools"
-            className={`relative touch-target w-11 h-11 rounded-full backdrop-blur-md border-2 flex items-center justify-center shadow-xl active:scale-95 transition ${
+            style={
+              {
+                '--ug-lip': '#14213D',
+                boxShadow: '0 3px 0 0 #14213D',
+              } as React.CSSProperties
+            }
+            className={`ug-btn-3d relative touch-target w-11 h-11 rounded-full border-2 border-[#14213D] flex items-center justify-center ${
               controlsExpanded
-                ? 'bg-[#2DD4BF] text-[#0F161D] border-[#2DD4BF]'
-                : 'bg-[#0F161D]/92 text-slate-100 border-[#2D4255] hover:border-[#2DD4BF]'
+                ? 'bg-[#0EA5E9] text-white'
+                : 'bg-white text-[#14213D]'
             }`}
           >
             <Layers className="w-5 h-5" />
             {!controlsExpanded && (showTourLandmarks || gps.source === 'simulated') && (
-              <span className="absolute top-0.5 right-0.5 w-2.5 h-2.5 rounded-full bg-amber-400 ring-2 ring-[#0F161D]" />
+              <span className="absolute top-0 right-0 w-3 h-3 rounded-full bg-[#FACC15] border-2 border-[#14213D]" />
             )}
           </button>
         </div>

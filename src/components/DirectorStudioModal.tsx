@@ -171,15 +171,15 @@ export const DirectorStudioModal: React.FC<DirectorStudioModalProps> = ({
         onChange={(e) => void handleFileSelected(e)}
       />
 
-      <div className="w-full max-w-xl max-h-[90dvh] overflow-y-auto rounded-3xl bg-[#16202A] border-2 border-[#2DD4BF] p-4 sm:p-5 shadow-2xl flex flex-col gap-4">
+      <div className="w-full max-w-xl max-h-[90dvh] overflow-y-auto rounded-3xl bg-[#121922] border border-[#263547] p-4 sm:p-5 shadow-2xl shadow-black/70 flex flex-col gap-4">
         {/* Header */}
-        <div className="flex items-start justify-between gap-2 border-b border-[#2D4255] pb-3">
+        <div className="flex items-start justify-between gap-2 border-b border-[#263547] pb-3">
           <div>
-            <div className="font-mono text-xs font-extrabold text-[#2DD4BF] uppercase tracking-wider flex items-center gap-1.5">
+            <div className="font-mono text-xs font-bold text-[#2DD4BF] uppercase tracking-wider flex items-center gap-1.5">
               <Clapperboard className="w-4 h-4" />
               <span>Director Mode · Journey Movie</span>
             </div>
-            <h2 className="text-lg sm:text-xl font-extrabold text-white mt-0.5">
+            <h2 className="font-display text-xl sm:text-2xl font-bold text-white mt-0.5">
               Your Cinematic Shot List
             </h2>
             <p className="text-xs text-slate-300 mt-0.5">

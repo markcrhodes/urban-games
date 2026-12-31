@@ -4,11 +4,15 @@ export default {
   theme: {
     extend: {
       colors: {
+        obsidian: '#090D12',
+        surface: '#121922',
+        card: '#192330',
+        hairline: '#263547',
         slatebg: {
-          DEFAULT: '#0F161D',
-          elevated: '#16202A',
-          card: '#1C2936',
-          border: '#2D4255',
+          DEFAULT: '#090D12',
+          elevated: '#121922',
+          card: '#192330',
+          border: '#263547',
         },
         cyanaccent: {
           DEFAULT: '#2DD4BF',
@@ -17,7 +21,8 @@ export default {
         },
       },
       fontFamily: {
-        sans: ['"Space Grotesk"', '"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        display: ['"Fredoka"', '"Nunito"', 'system-ui', 'sans-serif'],
+        sans: ['"Nunito"', 'system-ui', '-apple-system', 'sans-serif'],
         mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
       },
       minHeight: {

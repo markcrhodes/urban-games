@@ -6,9 +6,9 @@ interface UrbanGamesLogoProps {
 }
 
 const SIZE_CLASSES: Record<NonNullable<UrbanGamesLogoProps['size']>, string> = {
-  sm: 'w-9 h-9 p-0.5',
-  md: 'w-11 h-11 p-0.5',
-  lg: 'w-14 h-14 p-1',
+  sm: 'w-10 h-10 p-0.5',
+  md: 'w-12 h-12 p-0.5',
+  lg: 'w-16 h-16 p-1',
 };
 
 export const UrbanGamesLogo: React.FC<UrbanGamesLogoProps> = ({
@@ -17,7 +17,7 @@ export const UrbanGamesLogo: React.FC<UrbanGamesLogoProps> = ({
 }) => {
   return (
     <div
-      className={`relative rounded-full bg-white border-2 border-[#2DD4BF] shadow-[0_0_20px_rgba(45,212,191,0.28)] overflow-hidden flex items-center justify-center shrink-0 ${SIZE_CLASSES[size]} ${className}`}
+      className={`relative rounded-full bg-[#FFFDF4] border-[2.5px] border-[#0B1120] shadow-[3px_3px_0_0_#0B1120] overflow-hidden flex items-center justify-center shrink-0 ${SIZE_CLASSES[size]} ${className}`}
     >
       <img
         src="/urban-games-logo.png"

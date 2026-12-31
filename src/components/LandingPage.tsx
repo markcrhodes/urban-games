@@ -14,6 +14,7 @@ import {
   Film,
   Flame,
   Ghost,
+  Image as ImageIcon,
   KeyRound,
   Lock,
   LogIn,
@@ -147,11 +148,15 @@ const PRODUCT_FEATURES: {
   description: string;
   icon: React.ReactNode;
   featured?: boolean;
+  imageSrc?: string;
+  placeholderPath: string;
 }[] = [
   {
     title: 'Director Mode · Journey Movie',
     tag: 'NEW · CINEMATIC RECAP',
     featured: true,
+    imageSrc: '/features/director-mode.jpg',
+    placeholderPath: 'public/features/director-mode.jpg',
     description:
       'Turn your walk into a shareable mini-film. Optional on-route shot cues prompt your squad to snap candid photos and short clips, then stitch them into a playable Journey Movie montage.',
     icon: <Clapperboard className="w-5 h-5" />,
@@ -159,6 +164,8 @@ const PRODUCT_FEATURES: {
   {
     title: 'Interactive Story Trailers',
     tag: 'NEW · PRE-MISSION',
+    imageSrc: '/features/story-trailers.jpg',
+    placeholderPath: 'public/features/story-trailers.jpg',
     description:
       'Preview any world before you hit the street with atmospheric, narrated story trailers that set the stakes and help your group pick tonight’s adventure in seconds.',
     icon: <Film className="w-5 h-5" />,
@@ -166,6 +173,8 @@ const PRODUCT_FEATURES: {
   {
     title: 'Custom Route, Pace & Radius',
     tag: 'NEW · TAILORED WALKS',
+    imageSrc: '/features/custom-route.jpg',
+    placeholderPath: 'public/features/custom-route.jpg',
     description:
       'Match the game to your schedule—choose 30 to 120 minutes, 250m to 2km walking radius, and up to 40 dynamic stops across local zones or anchored to your live GPS.',
     icon: <SlidersHorizontal className="w-5 h-5" />,
@@ -173,6 +182,8 @@ const PRODUCT_FEATURES: {
   {
     title: 'Relics, Time Rifts & AR Cryptids',
     tag: 'NEW · SPECIAL MODES',
+    imageSrc: '/features/special-modes.jpg',
+    placeholderPath: 'public/features/special-modes.jpg',
     description:
       'Go beyond classic mysteries with hands-on Relic Assembly, Past-vs-Present Chrono-Anomalies, Stealth Heist grids, AR Cryptid journals, and Multi-Team city showdowns.',
     icon: <Compass className="w-5 h-5" />,
@@ -180,6 +191,8 @@ const PRODUCT_FEATURES: {
   {
     title: '15m Geofence + 12m Drift Guard',
     tag: 'OUTDOOR GPS ENGINE',
+    imageSrc: '/features/geofence-radar.jpg',
+    placeholderPath: 'public/features/geofence-radar.jpg',
     description:
       'Live GPS tracking locks onto physical monuments within 15 meters—and automatically expands by 12m in dense city streets so tall buildings never stall your game.',
     icon: <MapPin className="w-5 h-5" />,
@@ -187,6 +200,8 @@ const PRODUCT_FEATURES: {
   {
     title: 'Dual AR Reticle & 2D Tactile Rotor',
     tag: 'HYBRID DECODER',
+    imageSrc: '/features/ar-2d-decoder.jpg',
+    placeholderPath: 'public/features/ar-2d-decoder.jpg',
     description:
       'Sight landmarks through a 3D WebXR camera compass reticle, or switch with one tap to a sunlight-legible 2D rotary dial with crisp haptic and audio detents.',
     icon: <Disc className="w-5 h-5" />,
@@ -194,6 +209,8 @@ const PRODUCT_FEATURES: {
   {
     title: 'Live Multi-Device Squad Sync',
     tag: 'REAL-TIME CO-OP',
+    imageSrc: '/features/squad-sync.jpg',
+    placeholderPath: 'public/features/squad-sync.jpg',
     description:
       'Share a 4-character session code to link 2–6 phones. Unlocked clues, field notes, and suspect eliminations broadcast instantaneously to every teammate.',
     icon: <Users className="w-5 h-5" />,
@@ -201,13 +218,17 @@ const PRODUCT_FEATURES: {
   {
     title: 'Shared Suspect Elimination Board',
     tag: 'DEDUCTIVE ENGINE',
+    imageSrc: '/features/suspect-board.jpg',
+    placeholderPath: 'public/features/suspect-board.jpg',
     description:
-      'Mystery trails feature 10 rich suspects with alibis and traits. Cross off cleared suspects together in real time before locking in your final accusation.',
+      'Mystery trails feature up to 10 suspects with alibis and traits. Cross off cleared suspects together in real time before locking in your final accusation.',
     icon: <FileSearch className="w-5 h-5" />,
   },
   {
     title: 'Offline PWA & 4 Sunlight Themes',
     tag: 'ZERO-INSTALL · FIELD UI',
+    imageSrc: '/features/offline-themes.jpg',
+    placeholderPath: 'public/features/offline-themes.jpg',
     description:
       'No app store downloads. Maps and dossiers cache offline for signal dead zones, with 48px+ glove-friendly targets and 4 high-contrast colour themes built for outdoor glare.',
     icon: <WifiOff className="w-5 h-5" />,
@@ -253,7 +274,6 @@ type LandingPageView =
 export const LandingPage: React.FC = () => {
   const login = useGameStore((s) => s.login);
 
-  // Active page view: 'home' | 'game-type' | 'features' | 'roles'
   const [currentView, setCurrentView] = useState<LandingPageView>({ type: 'home' });
   const [navMenuOpen, setNavMenuOpen] = useState<boolean>(false);
   const [inspectedMode, setInspectedMode] = useState<NarrativeMode>('Murder Mystery');
@@ -282,7 +302,6 @@ export const LandingPage: React.FC = () => {
     if (rect.width <= 0 || rect.height <= 0) return;
     const xRatio = Math.max(0, Math.min(1, (ev.clientX - rect.left) / rect.width));
     const yRatio = Math.max(0, Math.min(1, (ev.clientY - rect.top) / rect.height));
-    // Map cursor across Manchester city-center bounding box around 53.4783° N, 2.2435° W
     const lat = 53.4855 - yRatio * 0.0144;
     const lng = 2.2565 - xRatio * 0.026;
     setMapCoords({ lat, lng, tracking: true });
@@ -298,7 +317,6 @@ export const LandingPage: React.FC = () => {
     return code ? code.trim().toUpperCase() : null;
   }, []);
 
-  // Close the navbar Game Types dropdown on outside click or Escape
   useEffect(() => {
     if (!navMenuOpen) return;
     const handlePointerDown = (ev: MouseEvent) => {
@@ -366,7 +384,6 @@ export const LandingPage: React.FC = () => {
     setInspectedMode(mode);
   };
 
-  // Derived data when viewing a Game Type Sub-Page
   const subPageCategoryInfo = activeSubPage
     ? GAME_TYPES.find((gt) => gt.id === activeSubPage) ?? GAME_TYPES[0]
     : null;
@@ -408,7 +425,7 @@ export const LandingPage: React.FC = () => {
         className="pointer-events-none fixed top-[44%] -right-48 w-[520px] h-[520px] rounded-full bg-[#FBBF24]/[0.06] blur-[140px]"
       />
 
-      {/* Clean Minimal Top Bar (Brand Only — Log In lives on the Map) */}
+      {/* Top Bar (Brand + Log In Button) */}
       <header className="sticky top-0 z-40 border-b border-[#2D4255]/70 bg-[#090E14]/90 backdrop-blur-xl safe-top">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
           <button
@@ -430,17 +447,19 @@ export const LandingPage: React.FC = () => {
             </div>
           </button>
 
-          {inviteSessionCode && (
-            <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-950/80 border border-emerald-400/70 font-mono text-[11px] font-extrabold text-emerald-200 shrink-0">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span>INVITE · {inviteSessionCode}</span>
-            </div>
-          )}
+          <button
+            type="button"
+            onClick={handleLogin}
+            className="touch-target px-4 sm:px-5 rounded-xl bg-[#2DD4BF] text-[#090E14] font-extrabold text-xs sm:text-sm uppercase tracking-wider flex items-center gap-2 hover:bg-[#5EEAD4] active:scale-95 transition shadow-lg shadow-[#2DD4BF]/25 shrink-0"
+          >
+            <LogIn className="w-4 h-4" />
+            <span>{inviteSessionCode ? `Log In · ${inviteSessionCode}` : 'Log In'}</span>
+          </button>
         </div>
       </header>
 
       {/* ====================================================================
-          HERO BANNER SPACE: INTERACTIVE TACTICAL MAP & MARKER NAVIGATION MENU
+          HERO BANNER SPACE: INTERACTIVE ILLUSTRATED CITY MAP & MARKER MENU
          ==================================================================== */}
       <section
         aria-label="Interactive Map Navigation Banner"
@@ -449,9 +468,9 @@ export const LandingPage: React.FC = () => {
         <div
           onMouseMove={handleMapMouseMove}
           onMouseLeave={handleMapMouseLeave}
-          className="relative rounded-3xl border-2 border-[#2DD4BF]/50 bg-[#090E14] shadow-2xl shadow-black/70 cursor-crosshair"
+          className="relative rounded-3xl border-2 border-[#2DD4BF]/55 bg-[#090E14] shadow-2xl shadow-black/70 cursor-crosshair"
         >
-          {/* Background Map Image Layer (clipped independently so dropdowns never clip) */}
+          {/* Background Map Image Layer (User's Illustrated Canal Map) */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 rounded-[22px] overflow-hidden"
@@ -459,17 +478,17 @@ export const LandingPage: React.FC = () => {
             <img
               src="/covers/map-nav-banner.jpg"
               alt=""
-              className="w-full h-full object-cover object-center opacity-80 scale-[1.02]"
+              className="w-full h-full object-cover object-center opacity-85 scale-[1.01]"
             />
-            <div className="absolute inset-0 bg-gradient-to-b from-[#090E14]/70 via-[#090E14]/25 to-[#090E14]/85" />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#090E14]/55 via-transparent to-[#090E14]/55" />
+            <div className="absolute inset-0 bg-gradient-to-b from-[#090E14]/70 via-[#090E14]/20 to-[#090E14]/80" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#090E14]/50 via-transparent to-[#090E14]/50" />
           </div>
 
           {/* Map Banner Content Container */}
           <div className="relative z-10 px-4 sm:px-6 pt-3.5 pb-5 md:pb-6">
             {/* Banner Telemetry Strip */}
             <div className="flex items-center justify-between gap-2 pb-2 md:pb-1">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-[#090E14]/80 border border-[#2DD4BF]/45 backdrop-blur-md">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-[#090E14]/85 border border-[#2DD4BF]/50 backdrop-blur-md">
                 <MapPin className="w-3.5 h-3.5 text-[#2DD4BF] shrink-0" />
                 <span className="font-mono text-[10px] sm:text-[11px] font-extrabold text-[#2DD4BF] uppercase tracking-widest">
                   INTERACTIVE TRAIL MENU · CLICK A MARKER TO NAVIGATE
@@ -507,7 +526,6 @@ export const LandingPage: React.FC = () => {
                 className="pointer-events-none absolute inset-0 w-full h-full"
                 aria-hidden="true"
               >
-                {/* Main 5-Waypoint Trail Route */}
                 <path
                   d="M 100 122 C 185 122, 225 75, 310 75 C 395 75, 445 133, 530 133 C 615 133, 650 81, 730 81 C 810 81, 845 128, 900 128"
                   fill="none"
@@ -515,13 +533,11 @@ export const LandingPage: React.FC = () => {
                   strokeWidth="2.5"
                   strokeDasharray="8 7"
                   strokeLinecap="round"
-                  opacity="0.78"
+                  opacity="0.82"
                 />
 
-                {/* Branching Sub-Routes Breaking Off from Marker 02 (310, 75) */}
                 {navMenuOpen && (
                   <g>
-                    {/* Branch 2A -> Mystery Trails (160, 226) */}
                     <path
                       d="M 310 75 C 265 142, 212 160, 160 226"
                       fill="none"
@@ -529,9 +545,8 @@ export const LandingPage: React.FC = () => {
                       strokeWidth="2.2"
                       strokeDasharray="5 5"
                       strokeLinecap="round"
-                      opacity="0.92"
+                      opacity="0.95"
                     />
-                    {/* Branch 2B -> Mixed-Reality Adventures (350, 232) */}
                     <path
                       d="M 310 75 C 318 142, 340 172, 350 232"
                       fill="none"
@@ -539,9 +554,8 @@ export const LandingPage: React.FC = () => {
                       strokeWidth="2.2"
                       strokeDasharray="5 5"
                       strokeLinecap="round"
-                      opacity="0.92"
+                      opacity="0.95"
                     />
-                    {/* Branch 2C -> Multi-Team Competitive (545, 229) */}
                     <path
                       d="M 310 75 C 385 142, 468 172, 545 229"
                       fill="none"
@@ -549,7 +563,7 @@ export const LandingPage: React.FC = () => {
                       strokeWidth="2.2"
                       strokeDasharray="5 5"
                       strokeLinecap="round"
-                      opacity="0.92"
+                      opacity="0.95"
                     />
                   </g>
                 )}
@@ -570,7 +584,7 @@ export const LandingPage: React.FC = () => {
                       <span className="absolute w-11 h-11 rounded-full bg-[#2DD4BF]/35 animate-pulse-ring" />
                     )}
                     <span
-                      className={`relative w-10 h-10 rounded-full border-2 flex items-center justify-center shadow-[0_0_18px_rgba(45,212,191,0.4)] transition-all duration-200 group-hover:scale-110 ${
+                      className={`relative w-10 h-10 rounded-full border-2 flex items-center justify-center shadow-[0_0_18px_rgba(45,212,191,0.45)] transition-all duration-200 group-hover:scale-110 ${
                         isHome
                           ? 'bg-[#2DD4BF] text-[#090E14] border-white'
                           : 'bg-[#090E14]/90 text-[#2DD4BF] border-[#2DD4BF] group-hover:bg-[#2DD4BF] group-hover:text-[#090E14]'
@@ -611,7 +625,7 @@ export const LandingPage: React.FC = () => {
                       <span className="absolute w-11 h-11 rounded-full bg-[#2DD4BF]/35 animate-pulse-ring" />
                     )}
                     <span
-                      className={`relative w-10 h-10 rounded-full border-2 flex items-center justify-center shadow-[0_0_18px_rgba(45,212,191,0.4)] transition-all duration-200 group-hover:scale-110 ${
+                      className={`relative w-10 h-10 rounded-full border-2 flex items-center justify-center shadow-[0_0_18px_rgba(45,212,191,0.45)] transition-all duration-200 group-hover:scale-110 ${
                         navMenuOpen || activeSubPage
                           ? 'bg-[#2DD4BF] text-[#090E14] border-white'
                           : 'bg-[#090E14]/90 text-[#2DD4BF] border-[#2DD4BF] group-hover:bg-[#2DD4BF] group-hover:text-[#090E14]'
@@ -700,7 +714,7 @@ export const LandingPage: React.FC = () => {
                       <span className="absolute w-11 h-11 rounded-full bg-[#2DD4BF]/35 animate-pulse-ring" />
                     )}
                     <span
-                      className={`relative w-10 h-10 rounded-full border-2 flex items-center justify-center shadow-[0_0_18px_rgba(45,212,191,0.4)] transition-all duration-200 group-hover:scale-110 ${
+                      className={`relative w-10 h-10 rounded-full border-2 flex items-center justify-center shadow-[0_0_18px_rgba(45,212,191,0.45)] transition-all duration-200 group-hover:scale-110 ${
                         isFeaturesPage
                           ? 'bg-[#2DD4BF] text-[#090E14] border-white'
                           : 'bg-[#090E14]/90 text-[#2DD4BF] border-[#2DD4BF] group-hover:bg-[#2DD4BF] group-hover:text-[#090E14]'
@@ -736,7 +750,7 @@ export const LandingPage: React.FC = () => {
                       <span className="absolute w-11 h-11 rounded-full bg-[#2DD4BF]/35 animate-pulse-ring" />
                     )}
                     <span
-                      className={`relative w-10 h-10 rounded-full border-2 flex items-center justify-center shadow-[0_0_18px_rgba(45,212,191,0.4)] transition-all duration-200 group-hover:scale-110 ${
+                      className={`relative w-10 h-10 rounded-full border-2 flex items-center justify-center shadow-[0_0_18px_rgba(45,212,191,0.45)] transition-all duration-200 group-hover:scale-110 ${
                         isRolesPage
                           ? 'bg-[#2DD4BF] text-[#090E14] border-white'
                           : 'bg-[#090E14]/90 text-[#2DD4BF] border-[#2DD4BF] group-hover:bg-[#2DD4BF] group-hover:text-[#090E14]'
@@ -767,7 +781,7 @@ export const LandingPage: React.FC = () => {
                   onClick={handleLogin}
                   className="group flex flex-col items-center gap-1.5 focus:outline-none"
                 >
-                  <span className="relative w-10 h-10 rounded-full bg-[#090E14]/90 text-[#2DD4BF] border-2 border-[#2DD4BF] flex items-center justify-center shadow-[0_0_18px_rgba(45,212,191,0.4)] transition-all duration-200 group-hover:scale-110 group-hover:bg-[#2DD4BF] group-hover:text-[#090E14]">
+                  <span className="relative w-10 h-10 rounded-full bg-[#090E14]/90 text-[#2DD4BF] border-2 border-[#2DD4BF] flex items-center justify-center shadow-[0_0_18px_rgba(45,212,191,0.45)] transition-all duration-200 group-hover:scale-110 group-hover:bg-[#2DD4BF] group-hover:text-[#090E14]">
                     <LogIn className="w-4 h-4" />
                   </span>
                   <span className="px-2.5 py-0.5 rounded-lg bg-[#090E14]/90 border border-[#2DD4BF]/60 font-mono text-[11px] font-extrabold uppercase tracking-wider text-white shadow-md whitespace-nowrap transition-colors group-hover:border-[#2DD4BF] group-hover:text-[#2DD4BF]">
@@ -779,259 +793,258 @@ export const LandingPage: React.FC = () => {
 
             {/* MOBILE INTERACTIVE MAP MARKER ROUTE (< md) — TALL SCENIC TRAIL */}
             <div ref={mobileDropdownRef} className="md:hidden pt-1 relative">
-            <nav aria-label="Mobile Map Marker Navigation">
-              {/* Tall Map Canvas with Staggered Waypoints & Winding SVG Route */}
-              <div className="relative h-[240px] w-full select-none">
-                <svg
-                  viewBox="0 0 320 240"
-                  preserveAspectRatio="none"
-                  className="pointer-events-none absolute inset-0 w-full h-full"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M 54 62 C 95 62, 120 46, 164 46 C 208 46, 232 78, 268 78 C 292 78, 260 145, 165 154 C 110 158, 92 166, 84 168 C 128 176, 185 178, 238 174"
-                    fill="none"
-                    stroke="#2DD4BF"
-                    strokeWidth="2.2"
-                    strokeDasharray="6 6"
-                    strokeLinecap="round"
-                    opacity="0.78"
-                  />
-                </svg>
-
-                {/* MOBILE PIN 1: HOME (17%, 26%) */}
-                <div
-                  className="absolute -translate-x-1/2 -translate-y-1/2"
-                  style={{ left: '17%', top: '26%' }}
-                >
-                  <button
-                    type="button"
-                    onClick={returnToLandingHome}
-                    className="flex flex-col items-center gap-1 focus:outline-none"
+              <nav aria-label="Mobile Map Marker Navigation">
+                <div className="relative h-[240px] w-full select-none">
+                  <svg
+                    viewBox="0 0 320 240"
+                    preserveAspectRatio="none"
+                    className="pointer-events-none absolute inset-0 w-full h-full"
+                    aria-hidden="true"
                   >
-                    <span
-                      className={`w-10 h-10 rounded-full border-2 flex items-center justify-center shadow-[0_0_16px_rgba(45,212,191,0.4)] ${
-                        isHome
-                          ? 'bg-[#2DD4BF] text-[#090E14] border-white'
-                          : 'bg-[#090E14]/90 text-[#2DD4BF] border-[#2DD4BF]'
-                      }`}
-                    >
-                      <MapPin className="w-4 h-4" />
-                    </span>
-                    <span
-                      className={`px-2 py-0.5 rounded-lg border font-mono text-[9px] font-extrabold uppercase whitespace-nowrap ${
-                        isHome
-                          ? 'bg-[#2DD4BF] text-[#090E14] border-white/80'
-                          : 'bg-[#090E14]/90 text-white border-[#2DD4BF]/60'
-                      }`}
-                    >
-                      01 · Home
-                    </span>
-                  </button>
-                </div>
+                    <path
+                      d="M 54 62 C 95 62, 120 46, 164 46 C 208 46, 232 78, 268 78 C 292 78, 260 145, 165 154 C 110 158, 92 166, 84 168 C 128 176, 185 178, 238 174"
+                      fill="none"
+                      stroke="#2DD4BF"
+                      strokeWidth="2.2"
+                      strokeDasharray="6 6"
+                      strokeLinecap="round"
+                      opacity="0.82"
+                    />
+                  </svg>
 
-                {/* MOBILE PIN 2: GAMES DROPDOWN (51%, 19%) */}
-                <div
-                  className="absolute -translate-x-1/2 -translate-y-1/2 z-20"
-                  style={{ left: '51%', top: '19%' }}
-                >
-                  <button
-                    type="button"
-                    aria-expanded={navMenuOpen}
-                    onClick={() => {
-                      playDetentTick();
-                      setNavMenuOpen((prev) => !prev);
-                    }}
-                    className="flex flex-col items-center gap-1 focus:outline-none"
+                  {/* MOBILE PIN 1: HOME (17%, 26%) */}
+                  <div
+                    className="absolute -translate-x-1/2 -translate-y-1/2"
+                    style={{ left: '17%', top: '26%' }}
                   >
-                    <span
-                      className={`w-10 h-10 rounded-full border-2 flex items-center justify-center shadow-[0_0_16px_rgba(45,212,191,0.4)] ${
-                        navMenuOpen || activeSubPage
-                          ? 'bg-[#2DD4BF] text-[#090E14] border-white'
-                          : 'bg-[#090E14]/90 text-[#2DD4BF] border-[#2DD4BF]'
-                      }`}
+                    <button
+                      type="button"
+                      onClick={returnToLandingHome}
+                      className="flex flex-col items-center gap-1 focus:outline-none"
                     >
-                      <Compass className="w-4 h-4" />
-                    </span>
-                    <span
-                      className={`px-2 py-0.5 rounded-lg border font-mono text-[9px] font-extrabold uppercase flex items-center gap-0.5 whitespace-nowrap ${
-                        navMenuOpen || activeSubPage
-                          ? 'bg-[#2DD4BF] text-[#090E14] border-white/80'
-                          : 'bg-[#090E14]/90 text-white border-[#2DD4BF]/60'
-                      }`}
-                    >
-                      <span>02 · Games</span>
-                      <ChevronDown
-                        className={`w-2.5 h-2.5 transition-transform ${
-                          navMenuOpen ? 'rotate-180' : ''
+                      <span
+                        className={`w-10 h-10 rounded-full border-2 flex items-center justify-center shadow-[0_0_16px_rgba(45,212,191,0.45)] ${
+                          isHome
+                            ? 'bg-[#2DD4BF] text-[#090E14] border-white'
+                            : 'bg-[#090E14]/90 text-[#2DD4BF] border-[#2DD4BF]'
                         }`}
-                      />
-                    </span>
-                  </button>
-                </div>
-
-                {/* MOBILE PIN 3: FEATURES (84%, 32%) */}
-                <div
-                  className="absolute -translate-x-1/2 -translate-y-1/2"
-                  style={{ left: '84%', top: '32%' }}
-                >
-                  <button
-                    type="button"
-                    onClick={openFeaturesPage}
-                    className="flex flex-col items-center gap-1 focus:outline-none"
-                  >
-                    <span
-                      className={`w-10 h-10 rounded-full border-2 flex items-center justify-center shadow-[0_0_16px_rgba(45,212,191,0.4)] ${
-                        isFeaturesPage
-                          ? 'bg-[#2DD4BF] text-[#090E14] border-white'
-                          : 'bg-[#090E14]/90 text-[#2DD4BF] border-[#2DD4BF]'
-                      }`}
-                    >
-                      <Sparkles className="w-4 h-4" />
-                    </span>
-                    <span
-                      className={`px-2 py-0.5 rounded-lg border font-mono text-[9px] font-extrabold uppercase whitespace-nowrap ${
-                        isFeaturesPage
-                          ? 'bg-[#2DD4BF] text-[#090E14] border-white/80'
-                          : 'bg-[#090E14]/90 text-white border-[#2DD4BF]/60'
-                      }`}
-                    >
-                      03 · Features
-                    </span>
-                  </button>
-                </div>
-
-                {/* MOBILE PIN 4: SQUAD ROLES (26%, 70%) */}
-                <div
-                  className="absolute -translate-x-1/2 -translate-y-1/2"
-                  style={{ left: '26%', top: '70%' }}
-                >
-                  <button
-                    type="button"
-                    onClick={openRolesPage}
-                    className="flex flex-col items-center gap-1 focus:outline-none"
-                  >
-                    <span
-                      className={`w-10 h-10 rounded-full border-2 flex items-center justify-center shadow-[0_0_16px_rgba(45,212,191,0.4)] ${
-                        isRolesPage
-                          ? 'bg-[#2DD4BF] text-[#090E14] border-white'
-                          : 'bg-[#090E14]/90 text-[#2DD4BF] border-[#2DD4BF]'
-                      }`}
-                    >
-                      <Users className="w-4 h-4" />
-                    </span>
-                    <span
-                      className={`px-2 py-0.5 rounded-lg border font-mono text-[9px] font-extrabold uppercase whitespace-nowrap ${
-                        isRolesPage
-                          ? 'bg-[#2DD4BF] text-[#090E14] border-white/80'
-                          : 'bg-[#090E14]/90 text-white border-[#2DD4BF]/60'
-                      }`}
-                    >
-                      04 · Roles
-                    </span>
-                  </button>
-                </div>
-
-                {/* MOBILE PIN 5: LOG IN (74%, 72%) */}
-                <div
-                  className="absolute -translate-x-1/2 -translate-y-1/2"
-                  style={{ left: '74%', top: '72%' }}
-                >
-                  <button
-                    type="button"
-                    onClick={handleLogin}
-                    className="flex flex-col items-center gap-1 focus:outline-none"
-                  >
-                    <span className="w-10 h-10 rounded-full bg-[#090E14]/90 text-[#2DD4BF] border-2 border-[#2DD4BF] flex items-center justify-center shadow-[0_0_16px_rgba(45,212,191,0.4)]">
-                      <LogIn className="w-4 h-4" />
-                    </span>
-                    <span className="px-2 py-0.5 rounded-lg bg-[#090E14]/90 border border-[#2DD4BF]/60 font-mono text-[9px] font-extrabold uppercase text-white whitespace-nowrap">
-                      {inviteSessionCode ? `05 · Join` : '05 · Log In'}
-                    </span>
-                  </button>
-                </div>
-              </div>
-
-            {/* Mobile Branching Sub-Route Markers Breaking Off from Games Pin */}
-            {navMenuOpen && (
-              <div
-                role="menu"
-                aria-label="Mobile Game Types Sub-Route Markers"
-                className="relative pt-5 pb-1"
-              >
-                <svg
-                  viewBox="0 0 300 32"
-                  preserveAspectRatio="none"
-                  className="pointer-events-none absolute top-0 left-0 w-full h-8"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M 150 0 C 115 14, 78 16, 50 32"
-                    fill="none"
-                    stroke="#2DD4BF"
-                    strokeWidth="2"
-                    strokeDasharray="4 4"
-                    opacity="0.9"
-                  />
-                  <path
-                    d="M 150 0 L 150 32"
-                    fill="none"
-                    stroke="#2DD4BF"
-                    strokeWidth="2"
-                    strokeDasharray="4 4"
-                    opacity="0.9"
-                  />
-                  <path
-                    d="M 150 0 C 185 14, 222 16, 250 32"
-                    fill="none"
-                    stroke="#2DD4BF"
-                    strokeWidth="2"
-                    strokeDasharray="4 4"
-                    opacity="0.9"
-                  />
-                </svg>
-
-                <div className="grid grid-cols-3 gap-2">
-                  {[
-                    { gt: GAME_TYPES[0], label: '2A · Mystery' },
-                    { gt: GAME_TYPES[1], label: '2B · Adventures' },
-                    { gt: GAME_TYPES[2], label: '2C · Multi-Team' },
-                  ].map(({ gt, label }) => {
-                    const isCurrent = activeSubPage === gt.id;
-                    return (
-                      <button
-                        key={gt.id}
-                        type="button"
-                        role="menuitem"
-                        onClick={() => openGameTypePage(gt.id)}
-                        className="flex flex-col items-center gap-1 py-1"
                       >
-                        <span
-                          className={`w-9 h-9 rounded-full border-2 flex items-center justify-center shadow-md ${
-                            isCurrent
-                              ? 'bg-[#2DD4BF] text-[#090E14] border-white'
-                              : 'bg-[#090E14]/95 text-[#2DD4BF] border-[#2DD4BF]'
+                        <MapPin className="w-4 h-4" />
+                      </span>
+                      <span
+                        className={`px-2 py-0.5 rounded-lg border font-mono text-[9px] font-extrabold uppercase whitespace-nowrap ${
+                          isHome
+                            ? 'bg-[#2DD4BF] text-[#090E14] border-white/80'
+                            : 'bg-[#090E14]/90 text-white border-[#2DD4BF]/60'
+                        }`}
+                      >
+                        01 · Home
+                      </span>
+                    </button>
+                  </div>
+
+                  {/* MOBILE PIN 2: GAMES DROPDOWN (51%, 19%) */}
+                  <div
+                    className="absolute -translate-x-1/2 -translate-y-1/2 z-20"
+                    style={{ left: '51%', top: '19%' }}
+                  >
+                    <button
+                      type="button"
+                      aria-expanded={navMenuOpen}
+                      onClick={() => {
+                        playDetentTick();
+                        setNavMenuOpen((prev) => !prev);
+                      }}
+                      className="flex flex-col items-center gap-1 focus:outline-none"
+                    >
+                      <span
+                        className={`w-10 h-10 rounded-full border-2 flex items-center justify-center shadow-[0_0_16px_rgba(45,212,191,0.45)] ${
+                          navMenuOpen || activeSubPage
+                            ? 'bg-[#2DD4BF] text-[#090E14] border-white'
+                            : 'bg-[#090E14]/90 text-[#2DD4BF] border-[#2DD4BF]'
+                        }`}
+                      >
+                        <Compass className="w-4 h-4" />
+                      </span>
+                      <span
+                        className={`px-2 py-0.5 rounded-lg border font-mono text-[9px] font-extrabold uppercase flex items-center gap-0.5 whitespace-nowrap ${
+                          navMenuOpen || activeSubPage
+                            ? 'bg-[#2DD4BF] text-[#090E14] border-white/80'
+                            : 'bg-[#090E14]/90 text-white border-[#2DD4BF]/60'
+                        }`}
+                      >
+                        <span>02 · Games</span>
+                        <ChevronDown
+                          className={`w-2.5 h-2.5 transition-transform ${
+                            navMenuOpen ? 'rotate-180' : ''
                           }`}
-                        >
-                          {gt.icon}
-                        </span>
-                        <span
-                          className={`px-1.5 py-0.5 rounded border font-mono text-[9px] font-extrabold uppercase whitespace-nowrap ${
-                            isCurrent
-                              ? 'bg-[#2DD4BF] text-[#090E14] border-white/80'
-                              : 'bg-[#090E14]/95 text-white border-[#2DD4BF]/70'
-                          }`}
-                        >
-                          {label}
-                        </span>
-                      </button>
-                    );
-                  })}
+                        />
+                      </span>
+                    </button>
+                  </div>
+
+                  {/* MOBILE PIN 3: FEATURES (84%, 32%) */}
+                  <div
+                    className="absolute -translate-x-1/2 -translate-y-1/2"
+                    style={{ left: '84%', top: '32%' }}
+                  >
+                    <button
+                      type="button"
+                      onClick={openFeaturesPage}
+                      className="flex flex-col items-center gap-1 focus:outline-none"
+                    >
+                      <span
+                        className={`w-10 h-10 rounded-full border-2 flex items-center justify-center shadow-[0_0_16px_rgba(45,212,191,0.45)] ${
+                          isFeaturesPage
+                            ? 'bg-[#2DD4BF] text-[#090E14] border-white'
+                            : 'bg-[#090E14]/90 text-[#2DD4BF] border-[#2DD4BF]'
+                        }`}
+                      >
+                        <Sparkles className="w-4 h-4" />
+                      </span>
+                      <span
+                        className={`px-2 py-0.5 rounded-lg border font-mono text-[9px] font-extrabold uppercase whitespace-nowrap ${
+                          isFeaturesPage
+                            ? 'bg-[#2DD4BF] text-[#090E14] border-white/80'
+                            : 'bg-[#090E14]/90 text-white border-[#2DD4BF]/60'
+                        }`}
+                      >
+                        03 · Features
+                      </span>
+                    </button>
+                  </div>
+
+                  {/* MOBILE PIN 4: SQUAD ROLES (26%, 70%) */}
+                  <div
+                    className="absolute -translate-x-1/2 -translate-y-1/2"
+                    style={{ left: '26%', top: '70%' }}
+                  >
+                    <button
+                      type="button"
+                      onClick={openRolesPage}
+                      className="flex flex-col items-center gap-1 focus:outline-none"
+                    >
+                      <span
+                        className={`w-10 h-10 rounded-full border-2 flex items-center justify-center shadow-[0_0_16px_rgba(45,212,191,0.45)] ${
+                          isRolesPage
+                            ? 'bg-[#2DD4BF] text-[#090E14] border-white'
+                            : 'bg-[#090E14]/90 text-[#2DD4BF] border-[#2DD4BF]'
+                        }`}
+                      >
+                        <Users className="w-4 h-4" />
+                      </span>
+                      <span
+                        className={`px-2 py-0.5 rounded-lg border font-mono text-[9px] font-extrabold uppercase whitespace-nowrap ${
+                          isRolesPage
+                            ? 'bg-[#2DD4BF] text-[#090E14] border-white/80'
+                            : 'bg-[#090E14]/90 text-white border-[#2DD4BF]/60'
+                        }`}
+                      >
+                        04 · Roles
+                      </span>
+                    </button>
+                  </div>
+
+                  {/* MOBILE PIN 5: LOG IN (74%, 72%) */}
+                  <div
+                    className="absolute -translate-x-1/2 -translate-y-1/2"
+                    style={{ left: '74%', top: '72%' }}
+                  >
+                    <button
+                      type="button"
+                      onClick={handleLogin}
+                      className="flex flex-col items-center gap-1 focus:outline-none"
+                    >
+                      <span className="w-10 h-10 rounded-full bg-[#090E14]/90 text-[#2DD4BF] border-2 border-[#2DD4BF] flex items-center justify-center shadow-[0_0_16px_rgba(45,212,191,0.45)]">
+                        <LogIn className="w-4 h-4" />
+                      </span>
+                      <span className="px-2 py-0.5 rounded-lg bg-[#090E14]/90 border border-[#2DD4BF]/60 font-mono text-[9px] font-extrabold uppercase text-white whitespace-nowrap">
+                        {inviteSessionCode ? '05 · Join' : '05 · Log In'}
+                      </span>
+                    </button>
+                  </div>
                 </div>
-              </div>
-            )}
-          </nav>
-          </div>
+
+                {/* Mobile Branching Sub-Route Markers Breaking Off from Games Pin */}
+                {navMenuOpen && (
+                  <div
+                    role="menu"
+                    aria-label="Mobile Game Types Sub-Route Markers"
+                    className="relative pt-5 pb-1"
+                  >
+                    <svg
+                      viewBox="0 0 300 32"
+                      preserveAspectRatio="none"
+                      className="pointer-events-none absolute top-0 left-0 w-full h-8"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M 150 0 C 115 14, 78 16, 50 32"
+                        fill="none"
+                        stroke="#2DD4BF"
+                        strokeWidth="2"
+                        strokeDasharray="4 4"
+                        opacity="0.9"
+                      />
+                      <path
+                        d="M 150 0 L 150 32"
+                        fill="none"
+                        stroke="#2DD4BF"
+                        strokeWidth="2"
+                        strokeDasharray="4 4"
+                        opacity="0.9"
+                      />
+                      <path
+                        d="M 150 0 C 185 14, 222 16, 250 32"
+                        fill="none"
+                        stroke="#2DD4BF"
+                        strokeWidth="2"
+                        strokeDasharray="4 4"
+                        opacity="0.9"
+                      />
+                    </svg>
+
+                    <div className="grid grid-cols-3 gap-2">
+                      {[
+                        { gt: GAME_TYPES[0], label: '2A · Mystery' },
+                        { gt: GAME_TYPES[1], label: '2B · Adventures' },
+                        { gt: GAME_TYPES[2], label: '2C · Multi-Team' },
+                      ].map(({ gt, label }) => {
+                        const isCurrent = activeSubPage === gt.id;
+                        return (
+                          <button
+                            key={gt.id}
+                            type="button"
+                            role="menuitem"
+                            onClick={() => openGameTypePage(gt.id)}
+                            className="flex flex-col items-center gap-1 py-1"
+                          >
+                            <span
+                              className={`w-9 h-9 rounded-full border-2 flex items-center justify-center shadow-md ${
+                                isCurrent
+                                  ? 'bg-[#2DD4BF] text-[#090E14] border-white'
+                                  : 'bg-[#090E14]/95 text-[#2DD4BF] border-[#2DD4BF]'
+                              }`}
+                            >
+                              {gt.icon}
+                            </span>
+                            <span
+                              className={`px-1.5 py-0.5 rounded border font-mono text-[9px] font-extrabold uppercase whitespace-nowrap ${
+                                isCurrent
+                                  ? 'bg-[#2DD4BF] text-[#090E14] border-white/80'
+                                  : 'bg-[#090E14]/95 text-white border-[#2DD4BF]/70'
+                              }`}
+                            >
+                              {label}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </nav>
+            </div>
           </div>
         </div>
       </section>
@@ -1041,7 +1054,6 @@ export const LandingPage: React.FC = () => {
          ==================================================================== */}
       {activeSubPage && subPageCategoryInfo && subPageMarketing ? (
         <main className="relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 pt-8 pb-16">
-          {/* Top Breadcrumb + Sub-Page Switcher */}
           <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
             <button
               type="button"
@@ -1078,14 +1090,14 @@ export const LandingPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Sub-Page Marketing Hero */}
           <section
             className="rounded-3xl bg-gradient-to-br from-[#13202D] via-[#111A24] to-[#0B1118] border-2 p-6 sm:p-10 mb-8 shadow-2xl shadow-black/50"
             style={{ borderColor: `${subPageCategoryInfo.accent}70` }}
           >
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
               <div className="lg:col-span-7">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#090E14] border font-mono text-[11px] font-extrabold uppercase tracking-wider"
+                <div
+                  className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#090E14] border font-mono text-[11px] font-extrabold uppercase tracking-wider"
                   style={{
                     borderColor: `${subPageCategoryInfo.accent}60`,
                     color: subPageCategoryInfo.accent,
@@ -1125,7 +1137,6 @@ export const LandingPage: React.FC = () => {
                 </div>
               </div>
 
-              {/* Plain-English Highlights Box */}
               <div className="lg:col-span-5 rounded-2xl bg-[#090E14]/90 border border-[#2D4255] p-5 space-y-4">
                 <div>
                   <div className="font-mono text-[10px] font-extrabold uppercase tracking-widest text-slate-400 mb-2">
@@ -1169,10 +1180,8 @@ export const LandingPage: React.FC = () => {
             </div>
           </section>
 
-          {/* Traditional 2-Page Tabletop Game Instructions Booklet */}
           <GameRulebookSheet key={activeSubPage} category={activeSubPage} />
 
-          {/* Games Inside This Game Type (Preview Only -> Log In Gate) */}
           <section className="rounded-3xl bg-[#111A24]/90 border border-[#2D4255] p-5 sm:p-7">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
               <div>
@@ -1270,7 +1279,6 @@ export const LandingPage: React.FC = () => {
               })}
             </div>
 
-            {/* Selected Game Dossier Preview */}
             <div
               className="mt-6 rounded-2xl bg-[#090E14] border-2 p-5 sm:p-6 transition-all duration-300"
               style={{ borderColor: `${previewAccent}75` }}
@@ -1356,43 +1364,74 @@ export const LandingPage: React.FC = () => {
             </p>
           </section>
 
-          <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {PRODUCT_FEATURES.map((feat) => (
               <div
                 key={feat.title}
-                className={`rounded-2xl p-5 flex flex-col justify-between gap-4 transition border ${
+                className={`rounded-2xl overflow-hidden flex flex-col justify-between transition border ${
                   feat.featured
                     ? 'bg-gradient-to-br from-[#142330] to-[#111A24] border-[#2DD4BF]/80 shadow-[0_12px_32px_-12px_rgba(45,212,191,0.35)]'
                     : 'bg-[#111A24] border-[#2D4255] hover:border-[#2DD4BF]/60'
                 }`}
               >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <div
-                      className={`w-11 h-11 rounded-xl flex items-center justify-center border ${
-                        feat.featured
-                          ? 'bg-[#2DD4BF] text-[#090E14] border-[#2DD4BF]'
-                          : 'bg-[#090E14] text-[#2DD4BF] border-[#2DD4BF]/50'
-                      }`}
-                    >
-                      {feat.icon}
+                {/* Feature Artwork or Placeholder Slot Above Content */}
+                <div className="relative h-44 w-full bg-[#090E14] border-b border-[#2D4255]/80 overflow-hidden">
+                  {feat.imageSrc ? (
+                    <>
+                      <img
+                        src={feat.imageSrc}
+                        alt={feat.title}
+                        className="w-full h-full object-cover object-center"
+                      />
+                      <div
+                        aria-hidden="true"
+                        className="absolute inset-0 bg-gradient-to-t from-[#111A24] via-transparent to-transparent opacity-60"
+                      />
+                    </>
+                  ) : (
+                    <div className="w-full h-full flex flex-col items-center justify-center gap-2 p-4 text-center border-2 border-dashed border-[#2D4255]/70 bg-[radial-gradient(circle_at_center,rgba(45,212,191,0.06)_0%,transparent_70%)]">
+                      <div className="w-10 h-10 rounded-xl bg-[#111A24] border border-[#2DD4BF]/40 flex items-center justify-center text-[#2DD4BF]">
+                        <ImageIcon className="w-5 h-5" />
+                      </div>
+                      <div className="font-mono text-[10px] font-extrabold uppercase tracking-widest text-slate-300">
+                        Image Placeholder
+                      </div>
+                      <div className="font-mono text-[10px] text-slate-500 break-all">
+                        {feat.placeholderPath}
+                      </div>
                     </div>
-                    <span
-                      className={`font-mono text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md ${
-                        feat.tag.startsWith('NEW')
-                          ? 'bg-[#2DD4BF]/15 text-[#2DD4BF] border border-[#2DD4BF]/40'
-                          : 'text-slate-400'
-                      }`}
-                    >
-                      {feat.tag}
-                    </span>
+                  )}
+                </div>
+
+                <div className="p-5 flex-1 flex flex-col justify-between">
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <div
+                        className={`w-10 h-10 rounded-xl flex items-center justify-center border ${
+                          feat.featured
+                            ? 'bg-[#2DD4BF] text-[#090E14] border-[#2DD4BF]'
+                            : 'bg-[#090E14] text-[#2DD4BF] border-[#2DD4BF]/50'
+                        }`}
+                      >
+                        {feat.icon}
+                      </div>
+                      <span
+                        className={`font-mono text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md ${
+                          feat.tag.startsWith('NEW')
+                            ? 'bg-[#2DD4BF]/15 text-[#2DD4BF] border border-[#2DD4BF]/40'
+                            : 'text-slate-400'
+                        }`}
+                      >
+                        {feat.tag}
+                      </span>
+                    </div>
+                    <h2 className="mt-4 text-lg font-extrabold text-white">
+                      {feat.title}
+                    </h2>
+                    <p className="mt-2 text-sm text-slate-300 leading-relaxed">
+                      {feat.description}
+                    </p>
                   </div>
-                  <h2 className="mt-4 text-lg font-extrabold text-white">
-                    {feat.title}
-                  </h2>
-                  <p className="mt-2 text-sm text-slate-300 leading-relaxed">
-                    {feat.description}
-                  </p>
                 </div>
               </div>
             ))}
@@ -1557,7 +1596,6 @@ export const LandingPage: React.FC = () => {
                 Squad Roles—or log in now to launch your first mission.
               </p>
 
-              {/* Primary Log In CTA + Quick Explore */}
               <div className="mt-7 w-full sm:w-auto flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
                 <button
                   type="button"
@@ -1583,7 +1621,6 @@ export const LandingPage: React.FC = () => {
                 </button>
               </div>
 
-              {/* Compact Product Highlights */}
               <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 font-mono text-xs text-slate-400">
                 <span className="inline-flex items-center gap-1.5 text-slate-200">
                   <ShieldCheck className="w-4 h-4 text-[#2DD4BF]" />
@@ -1600,7 +1637,6 @@ export const LandingPage: React.FC = () => {
               </div>
             </div>
 
-            {/* Compact 4-Metric Strip */}
             <div className="mt-12 grid grid-cols-2 lg:grid-cols-4 gap-3">
               {[
                 {
@@ -1645,7 +1681,7 @@ export const LandingPage: React.FC = () => {
       )}
 
       {/* Footer */}
-      <footer className="relative z-10 border-t border-[#2D4255]/70 bg-[#090E14] py-6 px-4 text-center">
+      <footer className="relative z-10 border-t border-[#2D4255]/70 bg-[#090E14] py-6 px-4 text-center safe-bottom">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 font-mono text-[11px] text-slate-400">
           <span>DIGITAL MYSTERY TRAIL · OUTDOOR MIXED-REALITY PWA</span>
           <span className="text-slate-500">

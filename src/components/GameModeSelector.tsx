@@ -144,7 +144,7 @@ export const GameModeSelector: React.FC<GameModeSelectorProps> = ({
   return (
     <section
       aria-label="Game Type and Mystery Trail Selection"
-      className="rounded-3xl bg-[#141E28] border-2 border-[#2D4255] p-4 sm:p-6 shadow-2xl shadow-black/40"
+      className="rounded-3xl bg-[#121922] border border-[#263547] p-4 sm:p-6 shadow-2xl shadow-black/50"
     >
       {/* Section Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5">
@@ -155,7 +155,7 @@ export const GameModeSelector: React.FC<GameModeSelectorProps> = ({
               {visibleModes.length} MODES
             </span>
           </div>
-          <h2 className="mt-1.5 text-xl sm:text-2xl font-extrabold text-white tracking-tight">
+          <h2 className="font-display mt-1.5 text-2xl sm:text-3xl font-bold text-white tracking-tight">
             Choose Your Adventure
           </h2>
           <p className="mt-0.5 text-xs sm:text-sm text-slate-300">
@@ -323,7 +323,7 @@ export const GameModeSelector: React.FC<GameModeSelectorProps> = ({
                   <span className="text-slate-300/90 truncate">{trail.caseCode}</span>
                 </div>
 
-                <h3 className="mt-1 text-lg sm:text-[19px] font-extrabold text-white leading-tight tracking-tight drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)]">
+                <h3 className="font-display mt-1 text-xl sm:text-[22px] font-bold text-white leading-tight tracking-tight drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)]">
                   {trail.title}
                 </h3>
 
@@ -422,7 +422,7 @@ export const GameModeSelector: React.FC<GameModeSelectorProps> = ({
 
           <div className="mt-3 flex flex-col gap-2">
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <h3 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight">
+              <h3 className="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight">
                 {selectedTrail.title}
               </h3>
               <span className="font-mono text-xs text-slate-400">

@@ -98,8 +98,8 @@ export const SuspectBoardView: React.FC<SuspectBoardViewProps> = ({
   };
 
   return (
-    <div className="h-full overflow-y-auto px-3 sm:px-5 py-3 sm:py-4 pb-8 bg-[#0F161D]">
-      <div className="max-w-5xl mx-auto flex flex-col gap-3.5">
+    <div className="h-full overflow-y-auto px-3 sm:px-5 py-4 pb-8 bg-gradient-to-b from-[#182235] to-[#131C2E]">
+      <div className="max-w-5xl mx-auto flex flex-col gap-4">
         {/* Case Closed / Accusation Resolution Banner */}
         {accusation && accusedSuspect && (
           <section
@@ -128,7 +128,7 @@ export const SuspectBoardView: React.FC<SuspectBoardViewProps> = ({
               </span>
             </div>
 
-            <h2 className="mt-2 text-2xl font-extrabold text-white">
+            <h2 className="font-display mt-2 text-2xl sm:text-3xl font-bold text-white tracking-tight">
               {accusation.isCorrect
                 ? `${accusedSuspect.alias} — ${accusedSuspect.title}`
                 : `${accusedSuspect.alias} Has a Verified Alibi`}
@@ -211,15 +211,15 @@ export const SuspectBoardView: React.FC<SuspectBoardViewProps> = ({
         )}
 
         {/* Board Status & Filter Bar */}
-        <div className="rounded-2xl bg-[#16202A] border-2 border-[#2D4255] p-3.5 flex flex-col gap-3">
+        <div className="ug-comic-card rounded-3xl p-4 flex flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <div className="font-mono text-xs font-extrabold uppercase tracking-wider text-[#2DD4BF]">
-                SHARED SQUAD ELIMINATION BOARD
+              <div className="text-xs font-extrabold uppercase tracking-wider text-[#0284C7]">
+                Live Team Suspect Board
               </div>
-              <p className="text-xs text-slate-300 mt-0.5">
-                All eliminations &amp; field notes sync live across squad channel{' '}
-                <span className="font-mono text-[#2DD4BF] font-bold">
+              <p className="text-xs font-semibold text-[#4A5D7A] mt-0.5">
+                Cleared suspects &amp; notes sync live on code{' '}
+                <span className="font-mono font-extrabold text-[#14213D]">
                   {session.sessionId}
                 </span>
                 .
@@ -227,14 +227,14 @@ export const SuspectBoardView: React.FC<SuspectBoardViewProps> = ({
             </div>
 
             <div className="flex items-center gap-2 font-mono text-xs">
-              <span className="px-2.5 py-1 rounded-lg bg-[#0F161D] border border-[#2DD4BF]/50 text-[#2DD4BF] font-extrabold">
+              <span className="px-2.5 py-1 rounded-full bg-[#E0F2FE] border border-[#7DD3FC] text-[#0369A1] font-extrabold">
                 {activeCount} ACTIVE
               </span>
-              <span className="px-2.5 py-1 rounded-lg bg-[#0F161D] border border-rose-500/40 text-rose-300 font-extrabold">
+              <span className="px-2.5 py-1 rounded-full bg-[#FFE4E6] border border-[#FDA4AF] text-[#BE123C] font-extrabold">
                 {eliminatedCount} CLEARED
               </span>
               {Object.keys(peers).length > 0 && (
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-950/70 border border-emerald-500/40 text-emerald-300 font-bold">
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#DCFCE7] border border-[#86EFAC] text-[#15803D] font-bold">
                   <Users className="w-3.5 h-3.5" />+{Object.keys(peers).length} SYNCED
                 </span>
               )}
@@ -247,10 +247,10 @@ export const SuspectBoardView: React.FC<SuspectBoardViewProps> = ({
                 key={tab}
                 type="button"
                 onClick={() => setFilter(tab)}
-                className={`min-h-[42px] rounded-xl font-mono text-xs font-extrabold uppercase border-2 transition ${
+                className={`min-h-[42px] rounded-2xl font-display font-bold text-xs sm:text-sm border-2 transition ${
                   filter === tab
-                    ? 'bg-[#2DD4BF] text-[#0F161D] border-[#2DD4BF]'
-                    : 'bg-[#0F161D] text-slate-300 border-[#2D4255] hover:border-slate-400'
+                    ? 'bg-[#14213D] text-white border-[#14213D] shadow-sm'
+                    : 'bg-[#F4F7FB] text-[#4A5D7A] border-[#DCE6F2] hover:border-[#0EA5E9]'
                 }`}
               >
                 {tab} (
@@ -280,14 +280,14 @@ export const SuspectBoardView: React.FC<SuspectBoardViewProps> = ({
             return (
               <article
                 key={suspect.id}
-                className={`relative rounded-2xl p-4 border-2 transition flex flex-col gap-3 overflow-hidden ${
+                className={`relative rounded-3xl p-4 transition flex flex-col gap-3 overflow-hidden ${
                   isEliminated
-                    ? 'bg-[#121A22] border-rose-500/45 opacity-80'
+                    ? 'bg-slate-200 border-[2.5px] border-[#0B1120] opacity-75'
                     : showArchivistAssist
-                    ? 'bg-[#16202A] border-amber-400 shadow-lg'
+                    ? 'ug-comic-card bg-[#FEF9C3]'
                     : activeCount === 1
-                    ? 'bg-[#16202A] border-[#2DD4BF] shadow-[0_0_24px_rgba(45,212,191,0.2)]'
-                    : 'bg-[#16202A] border-[#2D4255]'
+                    ? 'ug-comic-card bg-[#DCFCE7]'
+                    : 'ug-comic-card'
                 }`}
               >
                 {/* Header */}
@@ -322,13 +322,13 @@ export const SuspectBoardView: React.FC<SuspectBoardViewProps> = ({
                         </span>
                       </div>
                       <h3
-                        className={`text-base font-extrabold leading-tight truncate ${
-                          isEliminated ? 'text-slate-400 line-through' : 'text-white'
+                        className={`font-display text-lg font-bold leading-tight truncate ${
+                          isEliminated ? 'text-slate-400 line-through' : 'text-[#14213D]'
                         }`}
                       >
                         {suspect.alias}
                       </h3>
-                      <div className="text-xs text-slate-300 truncate">{suspect.title}</div>
+                      <div className="text-xs font-semibold text-[#4A5D7A] truncate">{suspect.title}</div>
                     </div>
                   </div>
 

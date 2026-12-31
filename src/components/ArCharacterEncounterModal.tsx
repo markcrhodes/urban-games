@@ -4,6 +4,7 @@ import {
   Check,
   Compass,
   Navigation,
+  RotateCcw,
   Sparkles,
   UserCheck,
   Volume2,
@@ -19,6 +20,7 @@ import {
   haversineDistanceMeters,
 } from '../utils/geo';
 import { TIER_SCORE_POINTS } from '../utils/tierTimerEngine';
+import { AnimatedArCharacter } from './AnimatedArCharacter';
 
 export const ArCharacterEncounterModal: React.FC = () => {
   const session = useGameStore((s) => s.session);
@@ -38,6 +40,8 @@ export const ArCharacterEncounterModal: React.FC = () => {
     'starting'
   );
   const [voiceActive, setVoiceActive] = useState(false);
+  const [typedChars, setTypedChars] = useState(0);
+  const [speechRunId, setSpeechRunId] = useState(0);
   const [deviceHeading, setDeviceHeading] = useState<number | null>(null);
   const [parallax, setParallax] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
 
@@ -110,26 +114,29 @@ export const ArCharacterEncounterModal: React.FC = () => {
     return () => window.removeEventListener('deviceorientation', onOrientation);
   }, [pendingArEncounter]);
 
-  if (!session || !pendingArEncounter) return null;
+  const trail = session ? getTrailForMode(session.narrativeMode) : null;
+  const waypoints = session ? getActiveWaypoints() : [];
+  const clues = session ? getActiveClues() : [];
+  const suspects = session ? getHydratedSuspects() : [];
 
-  const trail = getTrailForMode(session.narrativeMode);
-  const waypoints = getActiveWaypoints();
-  const clues = getActiveClues();
-  const suspects = getHydratedSuspects();
-
-  const currentWp = waypoints[pendingArEncounter.waypointIndex];
-  const clue = clues.find((c) => c.id === pendingArEncounter.clueId);
-  if (!currentWp || !clue) return null;
+  const currentWp =
+    pendingArEncounter && waypoints[pendingArEncounter.waypointIndex]
+      ? waypoints[pendingArEncounter.waypointIndex]
+      : null;
+  const clue = pendingArEncounter
+    ? clues.find((c) => c.id === pendingArEncounter.clueId) ?? null
+    : null;
 
   // Next locked waypoint for compass direction & distance
-  const nextLockedIdx = waypoints.findIndex(
-    (w) => !session.unlockedClues.includes(w.clueId)
-  );
+  const nextLockedIdx = session
+    ? waypoints.findIndex((w) => !session.unlockedClues.includes(w.clueId))
+    : -1;
   const nextWp = nextLockedIdx !== -1 ? waypoints[nextLockedIdx] : null;
 
-  const bearingToNext = nextWp
-    ? Math.round(calculateBearingDegrees(currentWp.coordinates, nextWp.coordinates))
-    : null;
+  const bearingToNext =
+    currentWp && nextWp
+      ? Math.round(calculateBearingDegrees(currentWp.coordinates, nextWp.coordinates))
+      : null;
   const relativeArrowRotation =
     bearingToNext !== null
       ? deviceHeading !== null
@@ -138,40 +145,95 @@ export const ArCharacterEncounterModal: React.FC = () => {
       : 0;
   const cardinalToNext =
     bearingToNext !== null ? formatCompassCardinal(bearingToNext) : null;
-  const distanceToNext = nextWp
-    ? haversineDistanceMeters(currentWp.coordinates, nextWp.coordinates)
-    : null;
+  const distanceToNext =
+    currentWp && nextWp
+      ? haversineDistanceMeters(currentWp.coordinates, nextWp.coordinates)
+      : null;
 
   // Always show the EXACT eliminated character standing in AR!
   const eliminatedId =
-    pendingArEncounter.eliminatedSuspectId ??
-    clue.targetEliminationRule.suspectIdsToEliminate[0];
+    pendingArEncounter?.eliminatedSuspectId ??
+    clue?.targetEliminationRule.suspectIdsToEliminate[0];
   const eliminatedSuspect = eliminatedId
     ? suspects.find((s) => s.id === eliminatedId)
     : undefined;
   const fallbackSuspect =
     suspects.find((s) => s.status === 'Eliminated') ??
-    suspects[(pendingArEncounter.waypointIndex + 1) % suspects.length] ??
+    (pendingArEncounter
+      ? suspects[(pendingArEncounter.waypointIndex + 1) % Math.max(1, suspects.length)]
+      : undefined) ??
     suspects[0];
   const characterSuspect = eliminatedSuspect ?? fallbackSuspect;
-  const characterMeta = characterSuspect
-    ? trail.suspectMeta[characterSuspect.id]
-    : undefined;
 
   const characterName = characterSuspect?.alias ?? 'Cleared Witness';
-  const characterTitle = characterSuspect?.title ?? trail.districtName;
-  const characterPortrait = characterMeta?.portraitImage ?? trail.coverImage;
-  const accentHex = trail.accentHex ?? '#2DD4BF';
+  const characterTitle = characterSuspect?.title ?? trail?.districtName ?? '';
+  const accentHex = trail?.accentHex ?? '#2DD4BF';
   const nextLandmarkShort = nextWp ? nextWp.name.split('(')[0].trim() : null;
 
   // First-person dialogue from the eliminated character standing in front of the player
-  const characterDialogue = nextWp
-    ? `I’m relieved you cleared my name! Before I left the area, I saw a lead heading ${cardinalToNext} — walk ${formatDistance(
-        distanceToNext ?? 0
-      )} (${bearingToNext}°) toward ${nextLandmarkShort} for your next clue.`
-    : `You’ve cleared my name and uncovered every single clue on the trail! Head straight to the Suspect Board now and unmask the real culprit.`;
+  const characterDialogue =
+    !pendingArEncounter || !currentWp || !clue
+      ? ''
+      : nextWp
+      ? `I’m relieved you cleared my name! Before I left the area, I saw a lead heading ${cardinalToNext} — walk ${formatDistance(
+          distanceToNext ?? 0
+        )} (${bearingToNext}°) toward ${nextLandmarkShort} for your next clue.`
+      : `You’ve cleared my name and uncovered every single clue on the trail! Head straight to the Suspect Board now and unmask the real culprit.`;
+
+  // Auto-start animated speech & live typewriter whenever the AR character appears or replays
+  useEffect(() => {
+    if (!characterDialogue) return;
+    setTypedChars(0);
+    let current = 0;
+    const typeTimer = window.setInterval(() => {
+      current += 2;
+      if (current >= characterDialogue.length) {
+        setTypedChars(characterDialogue.length);
+        window.clearInterval(typeTimer);
+      } else {
+        setTypedChars(current);
+      }
+    }, 34);
+
+    if (
+      soundEnabled &&
+      typeof window !== 'undefined' &&
+      'speechSynthesis' in window
+    ) {
+      try {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(characterDialogue);
+        utterance.rate = 0.98;
+        utterance.onstart = () => setVoiceActive(true);
+        utterance.onend = () => setVoiceActive(false);
+        utterance.onerror = () => setVoiceActive(false);
+        setVoiceActive(true);
+        window.speechSynthesis.speak(utterance);
+      } catch {
+        setVoiceActive(false);
+      }
+    }
+
+    return () => {
+      window.clearInterval(typeTimer);
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      setVoiceActive(false);
+    };
+  }, [characterDialogue, soundEnabled, speechRunId]);
+
+  if (!session || !pendingArEncounter || !trail || !currentWp || !clue) return null;
+
+  const isTyping = typedChars < characterDialogue.length;
+  const isTalking = isTyping || voiceActive;
+  const visibleDialogue = characterDialogue.slice(0, typedChars);
 
   const hadPuzzleStep = session.difficulty !== 'Novice';
+
+  const handleReplaySpeech = () => {
+    setSpeechRunId((n) => n + 1);
+  };
 
   const handleToggleVoice = () => {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
@@ -180,19 +242,7 @@ export const ArCharacterEncounterModal: React.FC = () => {
       setVoiceActive(false);
       return;
     }
-    try {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(
-        `${characterName} says: ${characterDialogue}`
-      );
-      utterance.rate = 0.98;
-      utterance.onend = () => setVoiceActive(false);
-      utterance.onerror = () => setVoiceActive(false);
-      setVoiceActive(true);
-      window.speechSynthesis.speak(utterance);
-    } catch {
-      setVoiceActive(false);
-    }
+    handleReplaySpeech();
   };
 
   const handleContinue = () => {
@@ -325,44 +375,20 @@ export const ArCharacterEncounterModal: React.FC = () => {
             </span>
           </div>
 
-          {/* Standing Augmented Character Figure + Floating AR Direction Beacon */}
-          <div className="relative flex items-end justify-center animate-ar-breathe">
-            {/* Tall Standing AR Character Silhouette / Portrait Cutout */}
-            <div
-              className="relative w-48 h-64 sm:w-56 sm:h-72 rounded-t-[44%] rounded-b-2xl overflow-hidden border-2 shadow-2xl"
-              style={{
-                borderColor: `${accentHex}CC`,
-                boxShadow: `0 0 42px ${accentHex}55, inset 0 0 24px ${accentHex}33`,
-                maskImage:
-                  'linear-gradient(to bottom, rgba(0,0,0,1) 76%, rgba(0,0,0,0) 100%)',
-                WebkitMaskImage:
-                  'linear-gradient(to bottom, rgba(0,0,0,1) 76%, rgba(0,0,0,0) 100%)',
-              }}
-            >
-              {characterPortrait ? (
-                <img
-                  src={characterPortrait}
-                  alt={`${characterName} standing in AR`}
-                  className="w-full h-full object-cover object-top"
-                />
-              ) : (
-                <div className="w-full h-full bg-[#16202A]" />
-              )}
-              {/* Subtle AR Hologram Edge & Scanlines */}
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 opacity-20"
-                style={{
-                  backgroundImage:
-                    'repeating-linear-gradient(0deg, rgba(45,212,191,0.4) 0px, rgba(45,212,191,0.4) 1px, transparent 1px, transparent 4px)',
-                }}
-              />
-            </div>
+          {/* Standing Animated & Talking AR Character + Floating AR Direction Beacon */}
+          <div className="relative flex items-end justify-center">
+            <AnimatedArCharacter
+              characterId={characterSuspect?.id ?? 'witness'}
+              characterName={characterName}
+              accentHex={accentHex}
+              isTalking={isTalking}
+              pointRight={relativeArrowRotation <= 180}
+            />
 
             {/* Floating 3D AR Compass Arrow right beside the character */}
             {nextWp && bearingToNext !== null && (
               <div
-                className="absolute -right-5 sm:-right-10 bottom-14 w-16 h-16 rounded-2xl bg-black/80 backdrop-blur-md border-2 flex flex-col items-center justify-center shadow-2xl"
+                className="absolute -right-4 sm:-right-10 bottom-20 w-16 h-16 rounded-2xl bg-black/80 backdrop-blur-md border-2 flex flex-col items-center justify-center shadow-2xl"
                 style={{
                   borderColor: accentHex,
                   boxShadow: `0 0 22px ${accentHex}66`,
@@ -401,16 +427,35 @@ export const ArCharacterEncounterModal: React.FC = () => {
       <div className="relative z-20 px-3 pb-4 pt-1">
         <div className="max-w-xl mx-auto rounded-3xl bg-[#0F161D]/92 backdrop-blur-md border-2 border-[#2DD4BF]/80 p-4 shadow-2xl flex flex-col gap-3">
           <div className="flex items-center justify-between gap-2">
-            <div className="font-mono text-[11px] font-extrabold uppercase tracking-wider text-[#2DD4BF]">
-              {characterName} ({characterTitle})
+            <div className="font-mono text-[11px] font-extrabold uppercase tracking-wider text-[#2DD4BF] flex items-center gap-1.5">
+              <span>
+                {characterName} ({characterTitle})
+              </span>
+              {isTalking && (
+                <span className="px-1.5 py-0.5 rounded bg-[#2DD4BF]/20 text-[9px] text-[#2DD4BF] animate-pulse">
+                  SPEAKING
+                </span>
+              )}
             </div>
-            <span className="font-mono text-[10px] font-extrabold text-amber-300">
-              +{TIER_SCORE_POINTS[pendingArEncounter.solvedTier]} PTS
-            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleReplaySpeech}
+                className="inline-flex items-center gap-1 font-mono text-[10px] font-bold text-slate-300 hover:text-[#2DD4BF] transition"
+              >
+                <RotateCcw className="w-3 h-3" />
+                <span>Replay</span>
+              </button>
+              <span className="font-mono text-[10px] font-extrabold text-amber-300">
+                +{TIER_SCORE_POINTS[pendingArEncounter.solvedTier]} PTS
+              </span>
+            </div>
           </div>
 
-          <p className="text-sm text-white leading-relaxed font-medium">
-            “{characterDialogue}”
+          <p className="text-sm text-white leading-relaxed font-medium min-h-[42px]">
+            “{visibleDialogue}
+            {isTyping && <span className="inline-block w-1.5 h-4 ml-0.5 bg-[#2DD4BF] align-middle animate-pulse" />}
+            ”
           </p>
 
           {/* Compact Next-Clue Direction Strip */}

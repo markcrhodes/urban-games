@@ -54,6 +54,8 @@ export function App() {
   const gps = useGameStore((s) => s.gps);
   const peers = useGameStore((s) => s.peers);
   const soundEnabled = useGameStore((s) => s.soundEnabled);
+  const daylightBoost = useGameStore((s) => s.daylightBoost);
+  const preferredNarrativeMode = useGameStore((s) => s.preferredNarrativeMode);
   const directorModeEnabled = useGameStore((s) => s.directorModeEnabled);
   const directorClips = useGameStore((s) => s.directorClips);
   const dismissedCueIds = useGameStore((s) => s.dismissedCueIds);
@@ -89,8 +91,14 @@ export function App() {
   useEffect(() => {
     if (typeof document !== 'undefined') {
       document.documentElement.dataset.theme = appTheme;
+      document.documentElement.dataset.daylight = daylightBoost ? 'true' : 'false';
+      const activeMode = session?.narrativeMode ?? preferredNarrativeMode;
+      const accent = activeMode
+        ? getTrailForMode(activeMode).accentHex ?? '#2DD4BF'
+        : '#2DD4BF';
+      document.documentElement.style.setProperty('--ug-accent', accent);
     }
-  }, [appTheme]);
+  }, [appTheme, daylightBoost, session?.narrativeMode, preferredNarrativeMode]);
 
   useEffect(() => {
     if (session?.sessionId) {
@@ -273,42 +281,42 @@ export function App() {
   };
 
   return (
-    <div className="h-[100dvh] w-full flex flex-col bg-[#0F161D] text-slate-50 overflow-hidden">
-      {/* Top Sunlight-Optimized Tactical HUD */}
-      <header className="shrink-0 bg-[#16202A] border-b-2 border-[#2D4255] safe-top safe-x pb-1.5 z-30">
+    <div className="h-[100dvh] w-full flex flex-col bg-[#182235] text-slate-50 overflow-hidden">
+      {/* Top Illustrated Twilight HUD */}
+      <header className="shrink-0 bg-[#182235]/95 backdrop-blur-md border-b-[2.5px] border-[#0B1120] safe-top safe-x pb-2 z-30">
         <div className="max-w-5xl mx-auto flex items-center justify-between gap-2">
           {/* Squad & Role Identity */}
           <div className="min-w-0 flex items-center gap-2">
             <button
               type="button"
               onClick={goHome}
-              title="Back to Game Home"
-              aria-label="Back to Game Home"
-              className="touch-target w-11 h-11 rounded-xl bg-[#0F161D] border-2 border-[#2D4255] hover:border-[#2DD4BF] text-[#2DD4BF] flex items-center justify-center shrink-0 active:scale-95 transition"
+              title="Back to Arcade Hub"
+              aria-label="Back to Arcade Hub"
+              className="ug-comic-btn touch-target w-11 h-11 rounded-2xl bg-[#FFFDF4] text-[#0B1120] flex items-center justify-center shrink-0"
             >
               <Home className="w-5 h-5" />
             </button>
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
-                <span className="font-extrabold text-sm md:text-base text-white truncate">
+                <span className="font-display font-bold text-sm md:text-base text-white truncate">
                   {session.squadName}
                 </span>
-                <span className="hidden md:inline font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#0F161D] border border-[#2D4255] text-[#2DD4BF] shrink-0">
-                  {session.narrativeMode.toUpperCase()}
+                <span className="hidden md:inline text-[11px] font-extrabold px-2.5 py-0.5 rounded-xl bg-[#22D3EE] text-[#0B1120] border-2 border-[#0B1120] shrink-0">
+                  {session.narrativeMode}
                 </span>
               </div>
-              <div className="font-mono text-[11px] text-slate-300 truncate">
+              <div className="text-[11px] font-bold text-slate-300 truncate">
                 {session.selectedRole} · {session.difficulty}
               </div>
             </div>
           </div>
 
-          {/* Right HUD Telemetry Pills */}
-          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+          {/* Right HUD Pills */}
+          <div className="flex items-center gap-1.5 shrink-0">
             {isOffline && (
               <span
                 title="Offline PWA mode active"
-                className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-500/15 border border-amber-400 text-amber-300 font-mono text-[11px] font-extrabold"
+                className="inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-[#FACC15] border-2 border-[#0B1120] text-[#0B1120] font-mono text-[11px] font-extrabold"
               >
                 <WifiOff className="w-3.5 h-3.5" />
                 <span className="hidden md:inline">OFFLINE</span>
@@ -319,14 +327,14 @@ export function App() {
               <button
                 type="button"
                 onClick={handleInstallPwa}
-                className="min-h-[42px] px-2.5 rounded-xl bg-[#2DD4BF]/15 border border-[#2DD4BF] text-[#2DD4BF] font-mono text-xs font-extrabold flex items-center gap-1"
+                className="ug-comic-btn min-h-[40px] px-2.5 rounded-xl bg-[#22D3EE] text-[#0B1120] font-mono text-xs font-extrabold flex items-center gap-1"
               >
                 <Download className="w-3.5 h-3.5" />
-                <span className="hidden md:inline">PWA</span>
+                <span className="hidden md:inline">INSTALL</span>
               </button>
             )}
 
-            <div className="px-2 sm:px-2.5 py-1.5 rounded-xl bg-[#0F161D] border border-[#2D4255] font-mono text-xs font-extrabold text-slate-100">
+            <div className="px-2.5 py-1.5 rounded-xl bg-[#1E2B42] border-2 border-[#0B1120] font-mono text-xs font-extrabold text-[#FACC15]">
               {elapsedText}
             </div>
 
@@ -338,15 +346,15 @@ export function App() {
               }}
               title="Director Mode & Journey Movie"
               aria-label="Open Director Studio and Journey Movie"
-              className={`min-h-[42px] px-2 sm:px-2.5 rounded-xl bg-[#0F161D] border-2 font-mono text-xs font-extrabold flex items-center gap-1.5 transition ${
+              className={`ug-comic-btn min-h-[40px] px-2.5 rounded-xl font-mono text-xs font-extrabold flex items-center gap-1.5 ${
                 activeDirectorCue
-                  ? 'border-amber-400 text-amber-300 animate-pulse'
-                  : 'border-[#2D4255] hover:border-[#2DD4BF] text-[#2DD4BF]'
+                  ? 'bg-[#FACC15] text-[#0B1120] animate-pulse'
+                  : 'bg-[#FFFDF4] text-[#0B1120]'
               }`}
             >
               <Clapperboard className="w-4 h-4" />
               {sessionClipCount > 0 && (
-                <span className="px-1.5 py-0.5 rounded bg-[#2DD4BF] text-[#0F161D] text-[10px]">
+                <span className="px-1.5 py-0.5 rounded-full bg-[#0B1120] text-[#FACC15] text-[10px]">
                   {sessionClipCount}
                 </span>
               )}
@@ -357,12 +365,12 @@ export function App() {
               onClick={() => setSquadModalOpen(true)}
               title="Show Team QR Code & Invite"
               aria-label="Show Team QR Code and Settings"
-              className="min-h-[42px] px-2 sm:px-2.5 rounded-xl bg-[#0F161D] border-2 border-[#2DD4BF]/70 text-[#2DD4BF] font-mono text-xs font-extrabold flex items-center gap-1.5 hover:bg-[#2DD4BF] hover:text-[#0F161D] transition"
+              className="ug-comic-btn min-h-[40px] px-2.5 rounded-xl bg-[#22D3EE] text-[#0B1120] font-mono text-xs font-extrabold flex items-center gap-1.5"
             >
               <QrCode className="w-4 h-4 shrink-0" />
               <span className="hidden sm:inline">{session.sessionId}</span>
               {peerCount > 0 && (
-                <span className="px-1.5 py-0.5 rounded bg-emerald-400 text-[#0F161D] text-[10px]">
+                <span className="px-1.5 py-0.5 rounded-full bg-[#FACC15] text-[#0B1120] text-[10px]">
                   +{peerCount}
                 </span>
               )}
@@ -440,12 +448,12 @@ export function App() {
           ))}
       </main>
 
-      {/* Bottom 48px+ Gloves-Friendly Tactical Navigation Bar (Adaptive Mobile & Tablet) */}
+      {/* Bottom Illustrated Comic Navigation Bar */}
       <nav
         aria-label="Primary Mission Navigation"
-        className="shrink-0 bg-[#16202A] border-t-2 border-[#2D4255] px-2 pt-1 safe-bottom z-30"
+        className="shrink-0 bg-[#182235]/95 backdrop-blur-md border-t-[2.5px] border-[#0B1120] px-2.5 pt-2 safe-bottom z-30"
       >
-        <div className="max-w-3xl mx-auto grid grid-cols-4 gap-1.5 md:gap-2.5">
+        <div className="max-w-3xl mx-auto grid grid-cols-4 gap-2 md:gap-3">
           {navItems.map((item) => {
             const isActive = activeTab === item.id;
             return (
@@ -453,29 +461,29 @@ export function App() {
                 key={item.id}
                 type="button"
                 onClick={() => setActiveTab(item.id)}
-                className={`relative touch-target min-h-[48px] md:min-h-[50px] rounded-xl flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-2 font-bold text-xs md:text-sm transition active:scale-[0.97] ${
+                className={`ug-comic-btn relative touch-target min-h-[50px] md:min-h-[52px] rounded-2xl flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-2 font-display font-bold text-xs md:text-sm ${
                   isActive
-                    ? 'bg-[#2DD4BF] text-[#0F161D] shadow-md'
-                    : 'bg-[#0F161D]/70 text-slate-300 border border-[#2D4255] hover:border-[#2DD4BF]/60 hover:text-white'
+                    ? 'bg-[#FACC15] text-[#0B1120]'
+                    : 'bg-[#1E2B42] text-slate-200 hover:bg-[#263654]'
                 }`}
               >
                 <div className="relative">
                   {item.icon}
                   {item.pulse && !isActive && (
-                    <span className="absolute -top-1 -right-1.5 w-2.5 h-2.5 rounded-full bg-[#2DD4BF] animate-ping" />
+                    <span className="absolute -top-1 -right-1.5 w-2.5 h-2.5 rounded-full bg-[#22D3EE] animate-ping" />
                   )}
                 </div>
-                <span className="font-mono text-[10px] sm:text-[11px] md:text-xs font-extrabold uppercase tracking-wide">
+                <span className="text-[11px] md:text-sm font-bold tracking-wide">
                   {item.label}
                 </span>
                 {item.badge && (
                   <span
-                    className={`absolute top-1 right-1 sm:right-1.5 md:static px-1.5 py-0.5 rounded text-[9px] md:text-[10px] font-mono font-extrabold leading-none ${
+                    className={`absolute top-1 right-1 sm:right-1.5 md:static px-1.5 py-0.5 rounded-full text-[9px] md:text-[10px] font-mono font-extrabold leading-none ${
                       isActive
-                        ? 'bg-[#0F161D] text-[#2DD4BF]'
+                        ? 'bg-[#0B1120] text-[#FACC15]'
                         : item.pulse
-                        ? 'bg-[#2DD4BF] text-[#0F161D]'
-                        : 'bg-[#16202A] text-[#2DD4BF] border border-[#2DD4BF]/40'
+                        ? 'bg-[#22D3EE] text-[#0B1120]'
+                        : 'bg-[#0B1120] text-[#22D3EE]'
                     }`}
                   >
                     {item.badge}

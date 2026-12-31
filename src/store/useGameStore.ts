@@ -122,6 +122,7 @@ export interface GameStoreState {
   accusation: AccusationResult | null;
   suspectNotes: Record<string, string>;
   soundEnabled: boolean;
+  daylightBoost: boolean;
   newlyUnlockedClueId: string | null;
   lastSyncedAt: number | null;
   directorModeEnabled: boolean;
@@ -171,6 +172,7 @@ export interface GameStoreState {
   setRole: (role: Role) => void;
   setAppTheme: (theme: AppTheme) => void;
   setSoundEnabled: (enabled: boolean) => void;
+  setDaylightBoost: (enabled: boolean) => void;
   dismissNewlyUnlockedClue: () => void;
   launchArFromEliminationStage: (eliminatedSuspectId?: string) => void;
   dismissEliminationStage: () => void;
@@ -367,6 +369,7 @@ export const useGameStore = create<GameStoreState>()(
       accusation: null,
       suspectNotes: {},
       soundEnabled: true,
+      daylightBoost: false,
       newlyUnlockedClueId: null,
       lastSyncedAt: null,
       directorModeEnabled: true,
@@ -720,6 +723,10 @@ export const useGameStore = create<GameStoreState>()(
       setSoundEnabled: (enabled) => {
         setTactileSoundEnabled(enabled);
         set({ soundEnabled: enabled });
+      },
+
+      setDaylightBoost: (enabled) => {
+        set({ daylightBoost: enabled });
       },
 
       dismissNewlyUnlockedClue: () => set({ newlyUnlockedClueId: null }),
@@ -1683,6 +1690,7 @@ export const useGameStore = create<GameStoreState>()(
         accusation: state.accusation,
         suspectNotes: state.suspectNotes,
         soundEnabled: state.soundEnabled,
+        daylightBoost: state.daylightBoost,
         verificationMode: state.verificationMode,
         manualCheckInUnlockedIds: state.manualCheckInUnlockedIds,
         showTourLandmarks: state.showTourLandmarks,

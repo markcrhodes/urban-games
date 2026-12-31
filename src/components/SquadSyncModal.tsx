@@ -117,16 +117,16 @@ export const SquadSyncModal: React.FC<SquadSyncModalProps> = ({ onClose }) => {
       aria-modal="true"
       aria-label="Team Invite QR Code and Settings"
     >
-      <div className="w-full max-w-lg max-h-[88dvh] overflow-y-auto rounded-2xl bg-[#16202A] border-2 border-[#2DD4BF] p-4 shadow-2xl flex flex-col gap-4">
-        <div className="flex items-center justify-between gap-2 border-b border-[#2D4255] pb-3">
+      <div className="w-full max-w-lg max-h-[88dvh] overflow-y-auto rounded-3xl bg-[#121922] border border-[#263547] p-4 sm:p-5 shadow-2xl shadow-black/70 flex flex-col gap-4">
+        <div className="flex items-center justify-between gap-2 border-b border-[#263547] pb-3">
           <div>
-            <div className="font-mono text-xs font-extrabold text-[#2DD4BF] uppercase tracking-wider flex items-center gap-1.5">
+            <div className="font-mono text-xs font-bold text-[#2DD4BF] uppercase tracking-wider flex items-center gap-1.5">
               <QrCode className="w-4 h-4" />
               <span>Invite Friends &amp; Team Settings</span>
             </div>
-            <h2 className="text-lg font-extrabold text-white mt-0.5">
+            <h2 className="font-display text-xl font-bold text-white mt-0.5">
               {session.squadName} ·{' '}
-              <span className="font-mono text-[#2DD4BF]">{session.sessionId}</span>
+              <span className="font-mono text-base text-[#2DD4BF]">{session.sessionId}</span>
             </h2>
           </div>
           <button

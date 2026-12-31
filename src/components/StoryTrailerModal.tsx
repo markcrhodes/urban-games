@@ -518,7 +518,7 @@ export const StoryTrailerModal: React.FC<StoryTrailerModalProps> = ({
                 <MapPin className="w-3.5 h-3.5" />
                 <span>{script.act1Kicker}</span>
               </div>
-              <h3 className="mt-4 text-2xl sm:text-4xl font-extrabold text-white tracking-tight leading-[1.15] drop-shadow-[0_4px_20px_rgba(0,0,0,0.9)]">
+              <h3 className="font-display mt-4 text-2xl sm:text-4xl font-bold text-white tracking-tight leading-[1.15] drop-shadow-[0_4px_20px_rgba(0,0,0,0.9)]">
                 {script.act1Headline}
               </h3>
               <p className="mt-4 font-mono text-xs text-slate-300 uppercase tracking-widest">
@@ -560,7 +560,7 @@ export const StoryTrailerModal: React.FC<StoryTrailerModalProps> = ({
               >
                 {script.act3Kicker}
               </div>
-              <h3 className="mt-2 text-xl sm:text-3xl font-extrabold text-white tracking-tight leading-snug">
+              <h3 className="font-display mt-2 text-xl sm:text-3xl font-bold text-white tracking-tight leading-snug">
                 {script.act3Headline}
               </h3>
 
@@ -611,7 +611,7 @@ export const StoryTrailerModal: React.FC<StoryTrailerModalProps> = ({
                 <span>CASE FILE // {trail.caseCode}</span>
               </div>
 
-              <h2 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight leading-[1.05] drop-shadow-[0_6px_28px_rgba(0,0,0,0.95)]">
+              <h2 className="font-display text-3xl sm:text-5xl font-bold text-white tracking-tight leading-[1.06] drop-shadow-[0_6px_28px_rgba(0,0,0,0.95)]">
                 {trail.title}
               </h2>
               <p

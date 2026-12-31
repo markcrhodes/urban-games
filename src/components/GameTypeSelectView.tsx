@@ -20,8 +20,11 @@ interface GameTypeCardMeta {
   subtitle: string;
   description: string;
   leadMode: NarrativeMode;
-  accent: string;
+  coverImage: string;
   badge: string;
+  accentBg: string;
+  accentLip: string;
+  accentText: string;
   icon: React.ReactNode;
 }
 
@@ -29,24 +32,30 @@ const GAME_TYPE_CARDS: GameTypeCardMeta[] = [
   {
     category: 'mystery',
     title: 'Classic Mystery Trails',
-    subtitle: '6 Story-Driven Investigations',
+    subtitle: '6 Story-Driven Whodunnits',
     description:
-      'Follow Manchester landmark clues, crack 4-digit monument ciphers, and rule out suspects 1-for-1 on your shared Elimination Board.',
+      'Follow real Manchester landmark clues, crack 4-digit safe dials, and clear suspects 1-by-1 on your live team board.',
     leadMode: 'Murder Mystery',
-    accent: '#2DD4BF',
+    coverImage: '/covers/murder-mystery.jpg',
     badge: '1 TEAM · 6 STORIES',
-    icon: <Compass className="w-6 h-6" />,
+    accentBg: '#0EA5E9',
+    accentLip: '#0369A1',
+    accentText: '#FFFFFF',
+    icon: <Compass className="w-5 h-5" />,
   },
   {
     category: 'adventure',
     title: 'Interactive Adventure & AR',
-    subtitle: '4 Specialist Mechanics',
+    subtitle: '4 Specialist Action Modes',
     description:
-      'Assemble relic fragments, slide between Past & Present timelines, dodge security grids, or scan habitats for AR cryptids.',
+      'Assemble relic fragments, jump between Past & Present timelines, dodge security grids, or hunt AR cryptids!',
     leadMode: 'The Relic Hunt',
-    accent: '#FBBF24',
+    coverImage: '/covers/treasure-heist.jpg',
     badge: '1 TEAM · 4 MODES',
-    icon: <Sparkles className="w-6 h-6" />,
+    accentBg: '#FACC15',
+    accentLip: '#CA8A04',
+    accentText: '#14213D',
+    icon: <Sparkles className="w-5 h-5" />,
   },
   {
     category: 'multi-team',
@@ -55,9 +64,12 @@ const GAME_TYPE_CARDS: GameTypeCardMeta[] = [
     description:
       'Race rival squads across Manchester to capture territory zones in City Risk or intercept live packages in Asset Extraction.',
     leadMode: 'Risk',
-    accent: '#FB7185',
+    coverImage: '/covers/scifi-outbreak.jpg',
     badge: '2+ TEAMS · 2 MODES',
-    icon: <Swords className="w-6 h-6" />,
+    accentBg: '#FF5A5F',
+    accentLip: '#DC2626',
+    accentText: '#FFFFFF',
+    icon: <Swords className="w-5 h-5" />,
   },
 ];
 
@@ -73,18 +85,19 @@ export const GameTypeSelectView: React.FC = () => {
   };
 
   return (
-    <div className="min-h-[100dvh] bg-[#0F161D] text-slate-50 px-4 sm:px-6 safe-top safe-bottom py-6 sm:py-8 overflow-y-auto">
-      <div className="max-w-5xl mx-auto flex flex-col gap-6">
+    <div className="min-h-[100dvh] bg-gradient-to-b from-[#182235] via-[#1B2840] to-[#131C2E] text-slate-50 px-4 sm:px-6 safe-top safe-bottom py-6 sm:py-8 overflow-y-auto relative">
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 ug-halftone opacity-50" />
+      <div className="relative z-10 max-w-5xl mx-auto flex flex-col gap-6">
         {/* Top Bar */}
         <header className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <UrbanGamesLogo size="md" />
             <div className="min-w-0">
-              <div className="font-mono text-[11px] font-extrabold uppercase tracking-wider text-[#2DD4BF]">
-                URBAN GAMES // SELECT GAME TYPE
+              <div className="font-mono text-[11px] font-extrabold uppercase tracking-widest text-[#22D3EE]">
+                Urban Games · Step 1
               </div>
-              <h1 className="text-xl sm:text-2xl md:text-3xl font-extrabold text-white leading-tight">
-                What Kind of Adventure Are You Playing?
+              <h1 className="font-display text-2xl sm:text-3xl md:text-4xl font-bold text-white leading-tight drop-shadow-[0_3px_0_#0B1120]">
+                Pick Your Game Style!
               </h1>
             </div>
           </div>
@@ -97,9 +110,9 @@ export const GameTypeSelectView: React.FC = () => {
                   playDetentTick();
                   resumeSession();
                 }}
-                className="touch-target px-4 rounded-xl bg-[#2DD4BF] text-[#0F161D] font-extrabold text-xs uppercase tracking-wider flex items-center gap-1.5 hover:bg-[#5EEAD4]"
+                className="ug-comic-btn touch-target px-4 rounded-2xl bg-[#22C55E] text-[#0B1120] font-display font-bold text-xs sm:text-sm flex items-center gap-1.5"
               >
-                <Play className="w-4 h-4" />
+                <Play className="w-4 h-4 fill-current" />
                 <span>Resume {session.squadName}</span>
               </button>
             )}
@@ -109,104 +122,108 @@ export const GameTypeSelectView: React.FC = () => {
                 playDetentTick();
                 logout();
               }}
-              className="touch-target px-3.5 rounded-xl bg-[#16202A] border-2 border-[#2D4255] hover:border-[#2DD4BF] text-slate-200 font-mono text-xs font-extrabold uppercase flex items-center gap-1.5"
+              className="ug-comic-btn touch-target px-3.5 rounded-2xl bg-[#FFFDF4] text-[#0B1120] font-display font-bold text-xs sm:text-sm flex items-center gap-1.5"
             >
-              <ArrowLeft className="w-4 h-4 text-[#2DD4BF]" />
+              <ArrowLeft className="w-4 h-4 text-[#0284C7]" />
               <span>Welcome</span>
             </button>
           </div>
         </header>
 
-        <p className="text-sm sm:text-base text-slate-300 max-w-2xl leading-relaxed">
-          Pick a <strong className="text-white">Game Type</strong> below (or tap any specific
-          experience inside it) to open the <strong className="text-[#2DD4BF]">Game Home</strong>{' '}
-          and configure your squad, duration, and walking radius.
+        <p className="text-sm sm:text-base font-semibold text-slate-200 max-w-2xl leading-relaxed">
+          Choose a style below (or jump straight into any adventure pill inside) to open the{' '}
+          <strong className="text-[#FACC15]">Urban Games Arcade</strong>.
         </p>
 
-        {/* 3 Game Type Cards — 1-col mobile, 2-col tablet portrait, 3-col tablet landscape/desktop */}
-        <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {/* 3 Vibrant Collectible Comic Game Type Cards */}
+        <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {GAME_TYPE_CARDS.map((card) => {
             const modesInType = NARRATIVE_MODES.filter(
               (m) => MODE_CAPABILITIES[m].category === card.category
             );
-            const leadTrail = TRAILS[card.leadMode];
 
             return (
               <article
                 key={card.category}
-                className="rounded-2xl bg-[#16202A] border-2 border-[#2D4255] hover:border-[#2DD4BF] transition overflow-hidden flex flex-col shadow-xl"
+                className="ug-comic-card rounded-3xl overflow-hidden flex flex-col hover:-translate-y-1 transition-transform duration-200"
               >
-                {/* Clickable Top Game-Type Banner */}
                 <button
                   type="button"
                   onClick={() => handlePickMode(card.leadMode)}
                   className="text-left group focus:outline-none"
                 >
-                  {leadTrail.coverImage && (
-                    <div className="relative h-36 w-full overflow-hidden bg-[#0B1117]">
-                      <img
-                        src={leadTrail.coverImage}
-                        alt={card.title}
-                        className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#16202A] via-[#16202A]/40 to-transparent" />
-                      <span
-                        className="absolute top-3 left-3 font-mono text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-lg bg-[#0F161D]/90 border"
-                        style={{ color: card.accent, borderColor: card.accent }}
-                      >
-                        {card.badge}
-                      </span>
-                    </div>
-                  )}
+                  <div className="relative h-40 w-full overflow-hidden bg-[#0B1120] border-b-[2.5px] border-[#0B1120]">
+                    <img
+                      src={card.coverImage}
+                      alt={card.title}
+                      className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#0B1120]/80 via-transparent to-transparent" />
+                    <span
+                      className="absolute top-3 left-3 font-display font-bold text-xs uppercase px-3 py-1 rounded-xl border-2 border-[#0B1120] shadow-[3px_3px_0_0_#0B1120] -rotate-1"
+                      style={{
+                        backgroundColor: card.accentBg,
+                        color: card.accentText,
+                      }}
+                    >
+                      {card.badge}
+                    </span>
+                  </div>
 
                   <div className="p-4 pb-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <div
-                        className="w-10 h-10 rounded-xl bg-[#0F161D] border flex items-center justify-center shrink-0"
-                        style={{ color: card.accent, borderColor: card.accent }}
+                    <div className="flex items-center gap-2">
+                      <span
+                        className="w-8 h-8 rounded-xl border-2 border-[#0B1120] flex items-center justify-center shrink-0"
+                        style={{
+                          backgroundColor: card.accentBg,
+                          color: card.accentText,
+                        }}
                       >
                         {card.icon}
-                      </div>
-                      <span
-                        className="inline-flex items-center gap-1 font-mono text-xs font-extrabold uppercase group-hover:translate-x-0.5 transition-transform"
-                        style={{ color: card.accent }}
-                      >
-                        Select Type <ArrowRight className="w-4 h-4" />
                       </span>
+                      <div>
+                        <h2 className="font-display text-xl font-bold text-[#0B1120] leading-tight">
+                          {card.title}
+                        </h2>
+                        <div className="text-xs font-extrabold text-[#0284C7]">
+                          {card.subtitle}
+                        </div>
+                      </div>
                     </div>
-                    <h2 className="mt-3 text-lg font-extrabold text-white group-hover:text-[#2DD4BF] transition-colors">
-                      {card.title}
-                    </h2>
-                    <div className="font-mono text-[11px] font-bold text-slate-400">
-                      {card.subtitle}
-                    </div>
-                    <p className="mt-2 text-xs text-slate-300 leading-relaxed">
+                    <p className="mt-2.5 text-xs sm:text-sm font-semibold text-[#334155] leading-relaxed">
                       {card.description}
                     </p>
                   </div>
                 </button>
 
-                {/* Specific Games Inside This Type */}
-                <div className="p-4 pt-2 mt-auto border-t border-[#2D4255]/70">
-                  <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">
-                    Or jump straight to a game:
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {modesInType.map((mode) => {
-                      const trail = TRAILS[mode];
-                      return (
-                        <button
-                          key={mode}
-                          type="button"
-                          onClick={() => handlePickMode(mode)}
-                          className="min-h-[38px] px-2.5 py-1 rounded-lg bg-[#0F161D] border border-[#2D4255] hover:border-[#2DD4BF] hover:text-[#2DD4BF] text-xs font-bold text-slate-200 transition text-left"
-                          title={trail.title}
-                        >
-                          {mode}
-                        </button>
-                      );
-                    })}
-                  </div>
+                {/* Quick Mode Chips */}
+                <div className="px-4 py-2 flex-1 flex flex-wrap content-start gap-1.5">
+                  {modesInType.map((m) => (
+                    <button
+                      key={m}
+                      type="button"
+                      onClick={() => handlePickMode(m)}
+                      className="px-2.5 py-1 rounded-xl bg-[#FEF9C3] border-2 border-[#0B1120] hover:bg-[#FACC15] text-[11px] font-extrabold text-[#0B1120] transition"
+                    >
+                      {TRAILS[m].title}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Chunky Comic CTA Footer */}
+                <div className="p-4 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => handlePickMode(card.leadMode)}
+                    style={{
+                      backgroundColor: card.accentBg,
+                      color: card.accentText,
+                    }}
+                    className="ug-comic-btn touch-target w-full rounded-2xl font-display font-bold text-sm uppercase tracking-wide flex items-center justify-center gap-2"
+                  >
+                    <span>Explore {card.title.split(' ')[0]}</span>
+                    <ArrowRight className="w-4 h-4 stroke-[2.5]" />
+                  </button>
                 </div>
               </article>
             );

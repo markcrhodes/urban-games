@@ -2,6 +2,10 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --ug-accent: #22D3EE;
+}
+
 @layer base {
   html,
   body,
@@ -9,7 +13,7 @@
     height: 100%;
     height: 100dvh;
     min-height: 100dvh;
-    background-color: #0F161D;
+    background-color: #182235;
     color: #F8FAFC;
     overscroll-behavior: none;
     overflow-x: clip;
@@ -39,6 +43,38 @@
       font-size: 16px !important;
     }
   }
+}
+
+/* 1-Tap High-Contrast Daylight Boost for Harsh Outdoor Sunlight */
+html[data-daylight='true'] {
+  filter: contrast(1.12) brightness(1.06);
+}
+
+html[data-daylight='true'] .leaflet-tile-pane {
+  filter: brightness(1.02) contrast(1.08) saturate(0.95) !important;
+}
+
+html[data-daylight='true'] .bg-\[\#0F161D\],
+html[data-daylight='true'] .bg-\[\#090D12\],
+html[data-daylight='true'] .bg-\[\#090E14\] {
+  background-color: #04070B !important;
+}
+
+html[data-daylight='true'] .bg-\[\#16202A\],
+html[data-daylight='true'] .bg-\[\#121922\],
+html[data-daylight='true'] .bg-\[\#141E28\],
+html[data-daylight='true'] .bg-\[\#111A24\] {
+  background-color: #0D151F !important;
+}
+
+html[data-daylight='true'] .border-\[\#2D4255\],
+html[data-daylight='true'] .border-\[\#263547\] {
+  border-color: #5C7A99 !important;
+}
+
+html[data-daylight='true'] .text-slate-300,
+html[data-daylight='true'] .text-slate-400 {
+  color: #E2E8F0 !important;
 }
 
 /* Safe-area utilities for notched phones & tablets (viewport-fit=cover) */
@@ -81,37 +117,106 @@
   background: #2DD4BF;
 }
 
-/* Leaflet Dark/High-Contrast Overrides */
+/* Illustrated Graphic-Novel / Real-Life Cartoon UI System (Matched to landing-banner.jpg) */
+.ug-comic-card {
+  background-color: #FFFDF4;
+  color: #0B1120;
+  border: 2.5px solid #0B1120;
+  box-shadow: 5px 5px 0 0 #0B1120;
+}
+
+.ug-comic-panel {
+  background-color: #1E2B42;
+  color: #F8FAFC;
+  border: 2.5px solid #0B1120;
+  box-shadow: 5px 5px 0 0 #0B1120;
+}
+
+.ug-comic-btn {
+  border: 2.5px solid #0B1120;
+  box-shadow: 4px 4px 0 0 #0B1120;
+  transition: transform 0.1s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.1s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.15s ease;
+}
+
+.ug-comic-btn:hover:not(:disabled) {
+  filter: brightness(1.05);
+}
+
+.ug-comic-btn:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 0 #0B1120 !important;
+}
+
+.ug-crime-tape {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #FACC15 0px,
+    #FACC15 14px,
+    #0B1120 14px,
+    #0B1120 26px
+  );
+}
+
+.ug-halftone {
+  background-image: radial-gradient(rgba(34, 211, 238, 0.16) 1.2px, transparent 1.2px);
+  background-size: 18px 18px;
+}
+
+.ug-btn-3d {
+  transition: transform 0.1s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ug-btn-3d:active:not(:disabled) {
+  transform: translate(2px, 2px);
+}
+
+@keyframes float-gentle {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-float-gentle {
+  animation: float-gentle 4.5s ease-in-out infinite;
+}
+
+/* Bright Daylight Map Styling */
 .leaflet-container {
-  background: #0B1117 !important;
-  font-family: 'Space Grotesk', system-ui, sans-serif !important;
+  background: #E8F0F8 !important;
+  font-family: 'Nunito', system-ui, sans-serif !important;
 }
 
 .leaflet-tile-pane {
-  filter: invert(100%) hue-rotate(180deg) brightness(88%) contrast(92%) saturate(65%);
+  filter: saturate(1.12) contrast(1.03);
 }
 
 .leaflet-control-attribution {
-  background: rgba(15, 22, 29, 0.85) !important;
-  color: #94A3B8 !important;
+  background: rgba(255, 255, 255, 0.88) !important;
+  color: #475569 !important;
   font-size: 10px !important;
-  border-top-left-radius: 6px;
+  border-top-left-radius: 8px;
 }
 
 .leaflet-control-attribution a {
-  color: #2DD4BF !important;
+  color: #0284C7 !important;
 }
 
 .leaflet-popup-content-wrapper,
 .leaflet-popup-tip {
-  background: #16202A !important;
-  color: #F8FAFC !important;
-  border: 1.5px solid #2DD4BF !important;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65) !important;
+  background: #FFFFFF !important;
+  color: #14213D !important;
+  border: 2px solid #CBD8E8 !important;
+  box-shadow: 0 10px 28px rgba(20, 33, 61, 0.18) !important;
 }
 
 .leaflet-popup-close-button {
-  color: #2DD4BF !important;
+  color: #14213D !important;
   font-size: 20px !important;
   padding: 6px 8px !important;
 }
@@ -417,4 +522,76 @@ html[data-theme='Crimson Pulse'] .border-\[\#2DD4BF\]\/40 {
 
 .animate-ar-breathe {
   animation: ar-breathe 3.6s ease-in-out infinite;
+}
+
+/* Animated Talking AR Character Keyframes */
+@keyframes ar-head-talk {
+  0%,
+  100% {
+    transform: rotate(0deg) translateY(0px);
+  }
+  25% {
+    transform: rotate(-2.5deg) translateY(-1.5px);
+  }
+  60% {
+    transform: rotate(2.2deg) translateY(0.5px);
+  }
+}
+
+@keyframes ar-arm-gesture {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  35% {
+    transform: rotate(-16deg) translateY(-3px);
+  }
+  70% {
+    transform: rotate(-6deg) translateY(-1px);
+  }
+}
+
+@keyframes ar-blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.08);
+  }
+}
+
+@keyframes ar-wave-pulse {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+    opacity: 0.65;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+.animate-ar-head-talk {
+  transform-origin: 110px 92px;
+  animation: ar-head-talk 1.9s ease-in-out infinite;
+}
+
+.animate-ar-arm-gesture {
+  transform-origin: 146px 134px;
+  animation: ar-arm-gesture 2.1s ease-in-out infinite;
+}
+
+.animate-ar-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ar-blink 4.2s ease-in-out infinite;
+}
+
+.animate-ar-wave {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: ar-wave-pulse 0.55s ease-in-out infinite;
 }
