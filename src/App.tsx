@@ -21,6 +21,7 @@ import { EvidenceLockerView } from './components/EvidenceLockerView';
 import { GameTypeSelectView } from './components/GameTypeSelectView';
 import { JourneyMontagePlayer } from './components/JourneyMontagePlayer';
 import { LandingPage } from './components/LandingPage';
+import { MapOnboardingTour } from './components/MapOnboardingTour';
 import { MissionIntroView } from './components/MissionIntroView';
 import { CryptidJournalView } from './components/modes/CryptidJournalView';
 import { MultiTeamModePlaceholderView } from './components/modes/MultiTeamModePlaceholderView';
@@ -56,6 +57,8 @@ export function App() {
   const peers = useGameStore((s) => s.peers);
   const soundEnabled = useGameStore((s) => s.soundEnabled);
   const daylightBoost = useGameStore((s) => s.daylightBoost);
+  const hasSeenMapTour = useGameStore((s) => s.hasSeenMapTour);
+  const setHasSeenMapTour = useGameStore((s) => s.setHasSeenMapTour);
   const preferredNarrativeMode = useGameStore((s) => s.preferredNarrativeMode);
   const directorModeEnabled = useGameStore((s) => s.directorModeEnabled);
   const directorClips = useGameStore((s) => s.directorClips);
@@ -74,8 +77,14 @@ export function App() {
   const [directorModalOpen, setDirectorModalOpen] = useState(false);
   const [directorFocusCueId, setDirectorFocusCueId] = useState<string | null>(null);
   const [cueMorphing, setCueMorphing] = useState(false);
+  const [cueMergeDelta, setCueMergeDelta] = useState<{ dx: number; dy: number }>({
+    dx: 0,
+    dy: 0,
+  });
+  const [cueProgressPct, setCueProgressPct] = useState(0);
   const [clapperFlash, setClapperFlash] = useState(false);
   const [savingCueMedia, setSavingCueMedia] = useState(false);
+  const cueCardRef = useRef<HTMLDivElement | null>(null);
   const cueCameraInputRef = useRef<HTMLInputElement | null>(null);
   const cueGalleryInputRef = useRef<HTMLInputElement | null>(null);
   const [montageOpen, setMontageOpen] = useState(false);
@@ -161,7 +170,13 @@ export function App() {
   const activeWaypointForDirector = session ? getActiveWaypoint() : null;
 
   const activeDirectorCue = useMemo(() => {
-    if (!session || !directorModeEnabled || !isInGame || introStage !== 'complete') {
+    if (
+      !session ||
+      !directorModeEnabled ||
+      !isInGame ||
+      introStage !== 'complete' ||
+      !hasSeenMapTour
+    ) {
       return null;
     }
     const trail = getTrailForMode(session.narrativeMode);
@@ -206,29 +221,66 @@ export function App() {
     directorClips,
     dismissedCueIds,
     gps.isWithinGeofence,
+    hasSeenMapTour,
   ]);
 
-  // Morph the Director Mode cue into the top Clapperboard button and flash it
+  // Morph the floating Director Mode popup card directly into the top Clapperboard button and flash it
   const closeCueToClapperboard = useCallback(
     (cueId: string) => {
+      const targetEl = document.querySelector(
+        '[data-tour-target="hud-director"]'
+      ) as HTMLElement | null;
+      const cardEl = cueCardRef.current;
+
+      if (targetEl && cardEl) {
+        const targetRect = targetEl.getBoundingClientRect();
+        const cardRect = cardEl.getBoundingClientRect();
+        setCueMergeDelta({
+          dx:
+            targetRect.left +
+            targetRect.width / 2 -
+            (cardRect.left + cardRect.width / 2),
+          dy:
+            targetRect.top +
+            targetRect.height / 2 -
+            (cardRect.top + cardRect.height / 2),
+        });
+      } else {
+        setCueMergeDelta({ dx: 0, dy: 0 });
+      }
+
       setCueMorphing(true);
       window.setTimeout(() => {
         dismissDirectorCue(cueId);
         setCueMorphing(false);
+        setCueMergeDelta({ dx: 0, dy: 0 });
         setClapperFlash(true);
-      }, 380);
+      }, 540);
     },
     [dismissDirectorCue]
   );
 
-  // Auto-dismiss the Director Cue banner after a short time (7s) so it never clutters the map
+  // Smooth 7-second countdown bar for the floating Director Cue popup card
   useEffect(() => {
     if (!activeDirectorCue || directorModalOpen || savingCueMedia) return;
     setCueMorphing(false);
-    const timer = window.setTimeout(() => {
-      closeCueToClapperboard(activeDirectorCue.id);
-    }, 7000);
-    return () => window.clearTimeout(timer);
+    setCueProgressPct(0);
+    const startAt = performance.now();
+    let rafId = 0;
+
+    const tick = (now: number) => {
+      const elapsed = now - startAt;
+      const pct = Math.min(100, (elapsed / 7000) * 100);
+      setCueProgressPct(pct);
+      if (elapsed >= 7000) {
+        closeCueToClapperboard(activeDirectorCue.id);
+        return;
+      }
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
   }, [activeDirectorCue?.id, directorModalOpen, savingCueMedia, closeCueToClapperboard]);
 
   // Turn off the Clapperboard flash beacon after ~2.7s
@@ -453,14 +505,12 @@ export function App() {
         </div>
       </header>
 
-      {/* Director Mode Live Shot Cue Banner (auto-morphs into top Clapperboard after 7s) */}
+      {/* Director Mode Live Shot Cue Popup (Floats like the Clue Guide for 7s, then merges into Clapperboard & flashes) */}
       {activeDirectorCue && (
         <div
-          className={`shrink-0 bg-gradient-to-r from-[#16202A] via-[#1B2B38] to-[#16202A] border-b border-amber-400/60 px-3 py-2 z-20 relative overflow-hidden transition-all duration-[380ms] ease-in origin-top-right ${
-            cueMorphing
-              ? 'opacity-0 -translate-y-12 scale-[0.22] pointer-events-none'
-              : 'opacity-100 translate-y-0 scale-100'
-          }`}
+          role="status"
+          aria-live="polite"
+          className="pointer-events-none fixed inset-0 z-[850] flex items-center justify-center px-4"
         >
           {/* Hidden Native Inputs for Instant Take Photo / Add Photo */}
           <input
@@ -479,63 +529,105 @@ export function App() {
             onChange={handleQuickCueMedia}
           />
 
-          <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5 min-w-0 flex-1">
-              <div className="w-8 h-8 rounded-lg bg-amber-400/20 border border-amber-400/60 text-amber-300 flex items-center justify-center shrink-0">
-                {activeDirectorCue.recommendedMedia === 'video' ? (
-                  <Video className="w-4 h-4" />
-                ) : (
-                  <Camera className="w-4 h-4" />
-                )}
-              </div>
-              <div className="min-w-0">
-                <div className="font-mono text-[10px] font-extrabold uppercase tracking-wider text-amber-300">
-                  DIRECTOR CUE · {activeDirectorCue.headline}
-                </div>
-                <div className="text-xs text-slate-100 truncate">
-                  {savingCueMedia ? 'Saving photo to Journey Movie…' : activeDirectorCue.instruction}
-                </div>
-              </div>
+          <div
+            ref={cueCardRef}
+            style={
+              cueMorphing
+                ? {
+                    transform: `translate(${cueMergeDelta.dx}px, ${cueMergeDelta.dy}px) scale(0.14)`,
+                    opacity: 0,
+                    transition:
+                      'transform 540ms cubic-bezier(0.4, 0, 0.2, 1), opacity 540ms ease-in',
+                  }
+                : {
+                    transform: 'translate(0px, 0px) scale(1)',
+                    opacity: 1,
+                    transition:
+                      'transform 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease-out',
+                  }
+            }
+            className="pointer-events-auto ug-comic-card w-full max-w-sm rounded-3xl overflow-hidden"
+          >
+            {/* Top 7-Second Progress Bar */}
+            <div className="h-2 w-full bg-[#0B1120]/15">
+              <div
+                className="h-full bg-[#FACC15] transition-[width] duration-75"
+                style={{ width: `${cueProgressPct}%` }}
+              />
             </div>
 
-            <div className="flex items-center gap-1.5 shrink-0">
-              <button
-                type="button"
-                disabled={savingCueMedia}
-                onClick={() => cueCameraInputRef.current?.click()}
-                className="min-h-[36px] px-2.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-[#0F161D] font-extrabold text-[11px] uppercase tracking-wide flex items-center gap-1 transition"
-              >
-                <Camera className="w-3.5 h-3.5" />
-                <span>Take Photo</span>
-              </button>
-              <button
-                type="button"
-                disabled={savingCueMedia}
-                onClick={() => cueGalleryInputRef.current?.click()}
-                className="min-h-[36px] px-2.5 rounded-lg bg-[#0F161D] border border-amber-400/70 text-amber-200 hover:bg-amber-400/15 font-extrabold text-[11px] uppercase tracking-wide flex items-center gap-1 transition"
-              >
-                <ImagePlus className="w-3.5 h-3.5" />
-                <span>Add Photo</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => closeCueToClapperboard(activeDirectorCue.id)}
-                aria-label="Dismiss director cue"
-                className="w-8 h-8 rounded-lg bg-[#0F161D]/80 text-slate-400 hover:text-white flex items-center justify-center"
-              >
-                <X className="w-4 h-4" />
-              </button>
+            <div className="p-4 sm:p-5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span className="w-10 h-10 rounded-xl bg-[#FACC15] border-2 border-[#0B1120] shadow-[2px_2px_0_0_#0B1120] text-[#0B1120] flex items-center justify-center shrink-0">
+                    {activeDirectorCue.recommendedMedia === 'video' ? (
+                      <Video className="w-5 h-5" />
+                    ) : (
+                      <Camera className="w-5 h-5" />
+                    )}
+                  </span>
+                  <div className="min-w-0">
+                    <div className="font-mono text-[10px] font-extrabold uppercase tracking-wider text-[#0284C7]">
+                      DIRECTOR MODE · SHOT CUE
+                    </div>
+                    <h3 className="font-display text-lg font-bold text-[#0B1120] leading-tight truncate">
+                      {activeDirectorCue.headline}
+                    </h3>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => closeCueToClapperboard(activeDirectorCue.id)}
+                  aria-label="Dismiss director cue"
+                  className="w-8 h-8 rounded-xl bg-[#0B1120]/10 hover:bg-[#0B1120]/20 text-[#0B1120] flex items-center justify-center shrink-0 transition"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <p className="mt-2.5 text-xs sm:text-sm font-semibold text-[#334155] leading-relaxed">
+                {savingCueMedia
+                  ? 'Saving your shot to the Journey Movie…'
+                  : activeDirectorCue.instruction}
+              </p>
+
+              <div className="mt-4 grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  disabled={savingCueMedia}
+                  onClick={() => cueCameraInputRef.current?.click()}
+                  className="ug-comic-btn min-h-[42px] px-3 rounded-xl bg-[#FACC15] text-[#0B1120] font-display font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5"
+                >
+                  <Camera className="w-4 h-4" />
+                  <span>Take Photo</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={savingCueMedia}
+                  onClick={() => cueGalleryInputRef.current?.click()}
+                  className="ug-comic-btn min-h-[42px] px-3 rounded-xl bg-[#22D3EE] text-[#0B1120] font-display font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5"
+                >
+                  <ImagePlus className="w-4 h-4" />
+                  <span>Add Photo</span>
+                </button>
+              </div>
+
+              <div className="mt-3 pt-2 border-t-2 border-dashed border-[#CBD5E1] flex items-center justify-between font-mono text-[11px] font-extrabold text-[#475569]">
+                <span>
+                  Tucks into Clapperboard in{' '}
+                  {Math.max(1, Math.ceil(((100 - cueProgressPct) / 100) * 7))}s…
+                </span>
+                <button
+                  type="button"
+                  onClick={() => closeCueToClapperboard(activeDirectorCue.id)}
+                  className="text-[#0284C7] hover:underline"
+                >
+                  Later
+                </button>
+              </div>
             </div>
           </div>
-
-          {/* Subtle 7-second countdown bar indicating auto-tuck into Clapperboard */}
-          {!cueMorphing && !savingCueMedia && !directorModalOpen && (
-            <div
-              key={activeDirectorCue.id}
-              aria-hidden="true"
-              className="absolute bottom-0 inset-x-0 h-[2.5px] bg-amber-400/80 animate-cue-countdown"
-            />
-          )}
         </div>
       )}
 
@@ -626,6 +718,11 @@ export function App() {
       {/* Full-Screen Cinematic Journey Montage Player */}
       {montageOpen && (
         <JourneyMontagePlayer onClose={() => setMontageOpen(false)} />
+      )}
+
+      {/* First-Time Interactive 7s Merge-and-Flash Map Guide (Mounted at root so cards fly freely into HUD & Bottom Nav) */}
+      {activeTab === 'map' && !hasSeenMapTour && (
+        <MapOnboardingTour onComplete={() => setHasSeenMapTour(true)} />
       )}
 
       {/* Mystery Tour AR Character Story & Next-Clue Direction Encounter */}

@@ -22,7 +22,6 @@ import {
   X,
 } from 'lucide-react';
 import { useGameStore } from '../store/useGameStore';
-import { MapOnboardingTour } from './MapOnboardingTour';
 import type { TourLandmark } from '../types/mystery';
 import {
   formatCompassCardinal,
@@ -77,7 +76,6 @@ export const TacticalMapView: React.FC = () => {
   const session = useGameStore((s) => s.session);
   const appTheme = useGameStore((s) => s.appTheme);
   const daylightBoost = useGameStore((s) => s.daylightBoost);
-  const hasSeenMapTour = useGameStore((s) => s.hasSeenMapTour);
   const setHasSeenMapTour = useGameStore((s) => s.setHasSeenMapTour);
   const gps = useGameStore((s) => s.gps);
   const customOrigin = useGameStore((s) => s.customOrigin);
@@ -1451,10 +1449,6 @@ export const TacticalMapView: React.FC = () => {
             )}
           </div>
         </div>
-      )}
-      {/* First-Time Interactive 7s Merge-and-Flash Map Guide */}
-      {!hasSeenMapTour && (
-        <MapOnboardingTour onComplete={() => setHasSeenMapTour(true)} />
       )}
     </div>
   );

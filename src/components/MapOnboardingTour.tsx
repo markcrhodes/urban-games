@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  CheckCircle2,
   ChevronRight,
   Clapperboard,
   Crosshair,
@@ -9,6 +10,7 @@ import {
   Map as MapIcon,
   MapPin,
   QrCode,
+  RotateCcw,
   Sparkles,
   Users,
   X,
@@ -25,6 +27,42 @@ interface TourStep {
 }
 
 const TOUR_STEPS: TourStep[] = [
+  {
+    targetId: 'nav-map',
+    title: 'Radar — Live Walking Map',
+    description:
+      'Your main GPS walking map! Tap Radar anytime to return to the street map, see your route, and track nearby landmarks.',
+    badge: 'BOTTOM TAB · 1 OF 4',
+    accent: '#22D3EE',
+    icon: <MapIcon className="w-5 h-5" />,
+  },
+  {
+    targetId: 'nav-verify',
+    title: 'Verify — Crack the Clue Lock',
+    description:
+      'When you walk within 15m of a landmark, tap Verify to spin the 2D safe dial or sight the monument with your AR camera.',
+    badge: 'BOTTOM TAB · 2 OF 4',
+    accent: '#22C55E',
+    icon: <Crosshair className="w-5 h-5" />,
+  },
+  {
+    targetId: 'nav-evidence',
+    title: 'Clues — Your Clue Vault',
+    description:
+      'Re-read every unlocked clue, replay audio intercepts, and tap Track on any locked stop to guide you right back to it.',
+    badge: 'BOTTOM TAB · 3 OF 4',
+    accent: '#FACC15',
+    icon: <FileSearch className="w-5 h-5" />,
+  },
+  {
+    targetId: 'nav-suspects',
+    title: 'Suspects — Live Deduction Board',
+    description:
+      'Cross off innocent suspects with your team as clues roll in — then hit Accuse when you’re ready to solve the mystery!',
+    badge: 'BOTTOM TAB · 4 OF 4',
+    accent: '#F97316',
+    icon: <Users className="w-5 h-5" />,
+  },
   {
     targetId: 'map-target-pill',
     title: 'Your Active Clue Stop',
@@ -70,42 +108,6 @@ const TOUR_STEPS: TourStep[] = [
     accent: '#22D3EE',
     icon: <QrCode className="w-5 h-5" />,
   },
-  {
-    targetId: 'nav-map',
-    title: 'Live Radar Map',
-    description:
-      'Your main walking radar! Return here anytime from Clues or Suspects to follow your GPS route and see nearby landmarks.',
-    badge: 'BOTTOM TAB',
-    accent: '#22D3EE',
-    icon: <MapIcon className="w-5 h-5" />,
-  },
-  {
-    targetId: 'nav-verify',
-    title: 'Crack the Clue Lock',
-    description:
-      'Once you walk within 15m of a landmark, tap Verify to spin the 2D safe dial or sight the monument with your AR camera.',
-    badge: 'BOTTOM TAB',
-    accent: '#22C55E',
-    icon: <Crosshair className="w-5 h-5" />,
-  },
-  {
-    targetId: 'nav-evidence',
-    title: 'Your Clue Vault',
-    description:
-      'Re-read every unlocked clue, replay audio intercepts, and tap Track on any locked stop to guide you right back to it.',
-    badge: 'BOTTOM TAB',
-    accent: '#FACC15',
-    icon: <FileSearch className="w-5 h-5" />,
-  },
-  {
-    targetId: 'nav-suspects',
-    title: 'Live Suspect Board',
-    description:
-      'Cross off innocent suspects with your team as clues roll in — then hit Accuse when you’re ready to solve the mystery!',
-    badge: 'BOTTOM TAB',
-    accent: '#F97316',
-    icon: <Users className="w-5 h-5" />,
-  },
 ];
 
 const PROMPT_DURATION_MS = 7000;
@@ -120,7 +122,7 @@ export const MapOnboardingTour: React.FC<MapOnboardingTourProps> = ({
   onComplete,
 }) => {
   const [stepIdx, setStepIdx] = useState(0);
-  const [phase, setPhase] = useState<'showing' | 'merging' | 'flashing'>('showing');
+  const [phase, setPhase] = useState<'showing' | 'merging' | 'flashing' | 'confirm'>('showing');
   const [progressPct, setProgressPct] = useState(0);
   const [mergeDelta, setMergeDelta] = useState<{ dx: number; dy: number }>({
     dx: 0,
@@ -237,16 +239,31 @@ export const MapOnboardingTour: React.FC<MapOnboardingTourProps> = ({
         setPhase('showing');
       } else {
         playGeofenceLock();
-        onComplete();
+        setPhase('confirm');
       }
     }, FLASH_DURATION_MS);
 
     return () => window.clearTimeout(timer);
-  }, [phase, stepIdx, clearAllTargetClasses, onComplete]);
+  }, [phase, stepIdx, clearAllTargetClasses]);
 
-  const handleSkip = () => {
+  const handleSkipToConfirm = () => {
     clearAllTargetClasses();
     playDetentTick();
+    setPhase('confirm');
+  };
+
+  const handleReplay = () => {
+    clearAllTargetClasses();
+    playDetentTick();
+    setStepIdx(0);
+    setProgressPct(0);
+    setMergeDelta({ dx: 0, dy: 0 });
+    setPhase('showing');
+  };
+
+  const handleConfirmGameMode = () => {
+    clearAllTargetClasses();
+    playGeofenceLock();
     onComplete();
   };
 
@@ -261,9 +278,66 @@ export const MapOnboardingTour: React.FC<MapOnboardingTourProps> = ({
     Math.ceil(((100 - progressPct) / 100) * (PROMPT_DURATION_MS / 1000))
   );
 
+  // Final Confirmation Gate: User confirms to exit Instruction Mode and enter live Game Mode
+  if (phase === 'confirm') {
+    return (
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Confirm Enter Game Mode"
+        className="fixed inset-0 z-[950] bg-[#0B1120]/65 backdrop-blur-sm flex items-center justify-center px-4"
+      >
+        <div className="ug-comic-card w-full max-w-sm rounded-3xl overflow-hidden">
+          <div className="ug-crime-tape h-3 border-b-2 border-[#0B1120]" />
+          <div className="p-5 text-center">
+            <div className="w-14 h-14 mx-auto rounded-2xl bg-[#22C55E] border-2 border-[#0B1120] shadow-[3px_3px_0_0_#0B1120] flex items-center justify-center text-[#0B1120]">
+              <CheckCircle2 className="w-8 h-8" />
+            </div>
+            <div className="mt-3 font-mono text-[11px] font-extrabold uppercase tracking-widest text-[#0284C7]">
+              INSTRUCTION MODE COMPLETE
+            </div>
+            <h3 className="font-display mt-1 text-2xl font-bold text-[#0B1120]">
+              Ready for Game Mode?
+            </h3>
+            <p className="mt-2 text-sm font-semibold text-[#334155] leading-relaxed">
+              You’ve seen every map and squad control. Confirm below to switch into live{' '}
+              <strong className="text-[#0B1120]">Game Mode</strong> and start your trail!
+            </p>
+
+            <div className="mt-5 flex flex-col gap-2.5">
+              <button
+                type="button"
+                onClick={handleConfirmGameMode}
+                className="ug-comic-btn touch-target w-full rounded-2xl bg-[#22C55E] text-[#0B1120] font-display font-bold text-base uppercase tracking-wide flex items-center justify-center gap-2"
+              >
+                <Sparkles className="w-5 h-5" />
+                <span>Confirm &amp; Enter Game Mode!</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleReplay}
+                className="ug-comic-btn min-h-[42px] w-full rounded-2xl bg-[#FFFDF4] text-[#0B1120] font-display font-bold text-xs flex items-center justify-center gap-1.5"
+              >
+                <RotateCcw className="w-4 h-4 text-[#0284C7]" />
+                <span>Replay Instructions</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   // Hide the card while the target button is in its post-merge flash state
   if (phase === 'flashing') {
-    return null;
+    return (
+      <div className="pointer-events-none fixed top-16 left-1/2 -translate-x-1/2 z-[900]">
+        <span className="px-3 py-1 rounded-full bg-[#FACC15] border-2 border-[#0B1120] shadow-[2px_2px_0_0_#0B1120] font-mono text-[10px] font-extrabold uppercase text-[#0B1120]">
+          INSTRUCTION MODE · {stepIdx + 1}/{TOUR_STEPS.length}
+        </span>
+      </div>
+    );
   }
 
   return (
@@ -325,8 +399,8 @@ export const MapOnboardingTour: React.FC<MapOnboardingTourProps> = ({
 
             <button
               type="button"
-              onClick={handleSkip}
-              aria-label="Skip map guide"
+              onClick={handleSkipToConfirm}
+              aria-label="Skip to confirmation"
               className="w-8 h-8 rounded-xl bg-[#0B1120]/10 hover:bg-[#0B1120]/20 text-[#0B1120] flex items-center justify-center shrink-0 transition"
             >
               <X className="w-4 h-4" />
@@ -346,7 +420,7 @@ export const MapOnboardingTour: React.FC<MapOnboardingTourProps> = ({
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={handleSkip}
+                onClick={handleSkipToConfirm}
                 className="px-2.5 py-1.5 rounded-xl font-bold text-xs text-[#475569] hover:text-[#0B1120] transition"
               >
                 Skip All

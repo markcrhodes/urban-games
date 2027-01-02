@@ -633,6 +633,7 @@ export const useGameStore = create<GameStoreState>()(
         set({
           isAuthenticated: true,
           isInGame: true,
+          hasSeenMapTour: false,
           introStage: existingSnapshot ? 'complete' : 'story',
           appTheme: currentTheme,
           directorModeEnabled: resolvedDirectorMode,
