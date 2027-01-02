@@ -405,17 +405,8 @@ export const LandingPage: React.FC = () => {
     previewTrail.accentHex ?? subPageCategoryInfo?.accent ?? '#2DD4BF';
 
   return (
-    <div className="min-h-full bg-[#090E14] text-slate-50 flex flex-col relative overflow-x-hidden selection:bg-[#2DD4BF] selection:text-[#090E14]">
-      {/* Atmospheric Tactical Grid & Ambient Glow */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 opacity-[0.14]"
-        style={{
-          backgroundImage:
-            'linear-gradient(to right, #2D4255 1px, transparent 1px), linear-gradient(to bottom, #2D4255 1px, transparent 1px)',
-          backgroundSize: '48px 48px',
-        }}
-      />
+    <div className="min-h-full bg-[#090E14]/55 text-slate-50 flex flex-col relative overflow-x-hidden selection:bg-[#2DD4BF] selection:text-[#090E14]">
+      {/* Ambient Radial Glows over Global Architectural Map Background */}
       <div
         aria-hidden="true"
         className="pointer-events-none fixed -top-48 left-1/2 -translate-x-1/2 w-[900px] h-[520px] rounded-full bg-[#2DD4BF]/[0.11] blur-[130px]"

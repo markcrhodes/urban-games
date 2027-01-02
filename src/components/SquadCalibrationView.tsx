@@ -219,8 +219,7 @@ export const SquadCalibrationView: React.FC = () => {
   };
 
   return (
-    <div className="min-h-[100dvh] bg-gradient-to-b from-[#182235] via-[#1B2840] to-[#131C2E] text-slate-50 px-4 sm:px-6 safe-top safe-bottom py-5 sm:py-7 overflow-y-auto relative">
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 ug-halftone opacity-50" />
+    <div className="min-h-[100dvh] bg-[#090E14]/55 text-slate-50 px-4 sm:px-6 safe-top safe-bottom py-5 sm:py-7 overflow-y-auto relative">
       <div className="relative z-10 max-w-6xl mx-auto flex flex-col gap-5">
         {/* Illustrated Twilight Arcade Header */}
         <header className="flex flex-wrap items-center justify-between gap-3">

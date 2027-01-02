@@ -123,6 +123,7 @@ export interface GameStoreState {
   suspectNotes: Record<string, string>;
   soundEnabled: boolean;
   daylightBoost: boolean;
+  hasSeenMapTour: boolean;
   newlyUnlockedClueId: string | null;
   lastSyncedAt: number | null;
   directorModeEnabled: boolean;
@@ -173,6 +174,7 @@ export interface GameStoreState {
   setAppTheme: (theme: AppTheme) => void;
   setSoundEnabled: (enabled: boolean) => void;
   setDaylightBoost: (enabled: boolean) => void;
+  setHasSeenMapTour: (seen: boolean) => void;
   dismissNewlyUnlockedClue: () => void;
   launchArFromEliminationStage: (eliminatedSuspectId?: string) => void;
   dismissEliminationStage: () => void;
@@ -370,6 +372,7 @@ export const useGameStore = create<GameStoreState>()(
       suspectNotes: {},
       soundEnabled: true,
       daylightBoost: false,
+      hasSeenMapTour: false,
       newlyUnlockedClueId: null,
       lastSyncedAt: null,
       directorModeEnabled: true,
@@ -727,6 +730,10 @@ export const useGameStore = create<GameStoreState>()(
 
       setDaylightBoost: (enabled) => {
         set({ daylightBoost: enabled });
+      },
+
+      setHasSeenMapTour: (seen) => {
+        set({ hasSeenMapTour: seen });
       },
 
       dismissNewlyUnlockedClue: () => set({ newlyUnlockedClueId: null }),
@@ -1691,6 +1698,7 @@ export const useGameStore = create<GameStoreState>()(
         suspectNotes: state.suspectNotes,
         soundEnabled: state.soundEnabled,
         daylightBoost: state.daylightBoost,
+        hasSeenMapTour: state.hasSeenMapTour,
         verificationMode: state.verificationMode,
         manualCheckInUnlockedIds: state.manualCheckInUnlockedIds,
         showTourLandmarks: state.showTourLandmarks,

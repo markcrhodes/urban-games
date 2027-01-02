@@ -22,6 +22,7 @@ import {
   X,
 } from 'lucide-react';
 import { useGameStore } from '../store/useGameStore';
+import { MapOnboardingTour } from './MapOnboardingTour';
 import type { TourLandmark } from '../types/mystery';
 import {
   formatCompassCardinal,
@@ -76,6 +77,8 @@ export const TacticalMapView: React.FC = () => {
   const session = useGameStore((s) => s.session);
   const appTheme = useGameStore((s) => s.appTheme);
   const daylightBoost = useGameStore((s) => s.daylightBoost);
+  const hasSeenMapTour = useGameStore((s) => s.hasSeenMapTour);
+  const setHasSeenMapTour = useGameStore((s) => s.setHasSeenMapTour);
   const gps = useGameStore((s) => s.gps);
   const customOrigin = useGameStore((s) => s.customOrigin);
   const simulateDriftEnabled = useGameStore((s) => s.simulateDriftEnabled);
@@ -953,6 +956,7 @@ export const TacticalMapView: React.FC = () => {
         {/* TOP-CENTER: Playful Bright Floating Target Pill (High-Contrast Over Daytime Map) */}
         <div className="pointer-events-none absolute top-2.5 inset-x-2.5 z-[400] flex justify-center">
           <div
+            data-tour-target="map-target-pill"
             className={`pointer-events-auto w-full max-w-md rounded-2xl bg-white/95 backdrop-blur-md transition-all ${
               canLaunchVerifier
                 ? 'border-2 border-[#22C55E] shadow-[0_4px_0_0_#15803D]'
@@ -1169,6 +1173,7 @@ export const TacticalMapView: React.FC = () => {
         <div className="absolute right-2.5 bottom-3 z-[400] flex flex-col gap-2">
           <button
             type="button"
+            data-tour-target="map-recenter"
             onClick={handleRecenter}
             title="Center on My GPS"
             aria-label="Center on My GPS"
@@ -1184,6 +1189,7 @@ export const TacticalMapView: React.FC = () => {
           </button>
           <button
             type="button"
+            data-tour-target="map-layers"
             onClick={() => setControlsExpanded((v) => !v)}
             title="Map Layers, Landmarks & GPS Tools"
             aria-label="Map Layers, Landmarks and GPS Tools"
@@ -1240,14 +1246,26 @@ export const TacticalMapView: React.FC = () => {
                 )}
               </div>
 
-              <button
-                type="button"
-                onClick={() => setControlsExpanded(false)}
-                aria-label="Close Map Layers and Controls"
-                className="w-8 h-8 rounded-lg bg-[#0F161D] border border-[#2D4255] text-slate-300 hover:text-white flex items-center justify-center shrink-0"
-              >
-                <X className="w-4 h-4" />
-              </button>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setControlsExpanded(false);
+                    setHasSeenMapTour(false);
+                  }}
+                  className="px-2.5 h-8 rounded-lg bg-[#0F161D] border border-[#2D4255] hover:border-[#FACC15] font-mono text-[10px] font-extrabold text-[#FACC15] uppercase"
+                >
+                  Replay Guide
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setControlsExpanded(false)}
+                  aria-label="Close Map Layers and Controls"
+                  className="w-8 h-8 rounded-lg bg-[#0F161D] border border-[#2D4255] text-slate-300 hover:text-white flex items-center justify-center shrink-0"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
             </div>
 
             {googleFallbackReason && (
@@ -1433,6 +1451,10 @@ export const TacticalMapView: React.FC = () => {
             )}
           </div>
         </div>
+      )}
+      {/* First-Time Interactive 7s Merge-and-Flash Map Guide */}
+      {!hasSeenMapTour && (
+        <MapOnboardingTour onComplete={() => setHasSeenMapTour(true)} />
       )}
     </div>
   );

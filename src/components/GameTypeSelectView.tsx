@@ -85,8 +85,7 @@ export const GameTypeSelectView: React.FC = () => {
   };
 
   return (
-    <div className="min-h-[100dvh] bg-gradient-to-b from-[#182235] via-[#1B2840] to-[#131C2E] text-slate-50 px-4 sm:px-6 safe-top safe-bottom py-6 sm:py-8 overflow-y-auto relative">
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 ug-halftone opacity-50" />
+    <div className="min-h-[100dvh] bg-[#090E14]/55 text-slate-50 px-4 sm:px-6 safe-top safe-bottom py-6 sm:py-8 overflow-y-auto relative">
       <div className="relative z-10 max-w-5xl mx-auto flex flex-col gap-6">
         {/* Top Bar */}
         <header className="flex flex-wrap items-center justify-between gap-3">

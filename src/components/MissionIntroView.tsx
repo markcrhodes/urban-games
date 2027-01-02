@@ -30,7 +30,7 @@ export const MissionIntroView: React.FC = () => {
   const journeySuspects = getHydratedSuspects();
 
   return (
-    <div className="h-full w-full flex flex-col bg-[#0F161D] text-slate-50 overflow-hidden">
+    <div className="h-full w-full flex flex-col bg-[#0F161D]/80 text-slate-50 overflow-hidden">
       {/* Top Briefing Bar */}
       <header className="shrink-0 bg-[#16202A] border-b-2 border-[#2D4255] px-4 py-3">
         <div className="max-w-3xl mx-auto flex items-center justify-between gap-2">
